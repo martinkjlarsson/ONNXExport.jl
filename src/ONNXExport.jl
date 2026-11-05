@@ -14,6 +14,9 @@ end
 include("ONNXHelper/src/ONNXHelper.jl")
 using .ONNXHelper
 
+include("packedarrays.jl")
+using .PackedArrays
+
 include("util.jl")
 include("macros.jl")
 include("namespace.jl")
