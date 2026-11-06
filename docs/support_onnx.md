@@ -132,7 +132,7 @@ The following ONNX operators are used somewhere for export:
 - [x] RandomNormalLike
 - [x] RandomUniform
 - [x] RandomUniformLike
-- [ ] Range
+- [x] Range
 - [x] Reciprocal
 - [x] ReduceL1
 - [x] ReduceL2

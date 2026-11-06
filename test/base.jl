@@ -409,3 +409,42 @@ end
     y, y_onnx = test_function(f3, 0)
     # @test y_onnx ≈ y # We cannot compare random outputs.
 end
+
+@testset "Range" begin
+    @info "Range"
+
+    rng = Random.default_rng()
+    Random.seed!(rng, 0)
+
+    f1(a, b, c) = (a:b:c) .+ (a:b:(c + 1))
+    a = 3
+    b = 2
+    c = 9
+
+    y, y_onnx = test_function(f1, a, b, c)
+    @test y_onnx ≈ y
+
+    f2(a, b, c) = (a:b:c)
+    a = 7
+    b = 2
+    c = 1
+
+    y, y_onnx = test_function(f2, a, b, c)
+    @test y_onnx ≈ y
+
+    f3(a, b, c) = (a:b:c) + 10*(c:(-b):a)
+    a = 7
+    b = -2
+    c = 1
+
+    y, y_onnx = test_function(f3, a, b, c)
+    @test y_onnx ≈ y
+
+    f4(a, b, c) = (a:b:c) + 10*(c:(-b):a)
+    a = rand(rng, Float32)
+    b = rand(rng, Float32)
+    c = a+b+8*rand(rng, Float32)
+
+    y, y_onnx = test_function(f4, a, b, c)
+    @test y_onnx ≈ y
+end

@@ -2,7 +2,7 @@
 The following Julia functions are supported in some capacity:
 
 * Types: (casting in general), reinterpret
-* Array operations: size, fill, reshape, vec, transpose, adjoint, permutedims, repeat, cat, hcat, vcat, hvcat, accumulate, cumprod, cumsum, dropdims, insertdims, partialsort, reverse
+* Array operations: size, fill, reshape, vec, transpose, adjoint, permutedims, repeat, cat, hcat, vcat, hvcat, accumulate, cumprod, cumsum, dropdims, insertdims, partialsort, reverse, (:)
 * Array math: +, -, *, inv
 * Control flow: ifelse
 * Indexing: getindex, selectdim
