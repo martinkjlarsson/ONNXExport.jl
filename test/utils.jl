@@ -30,11 +30,8 @@ function test_function(f::Function, x...; evaluate=true, opset_version=OPSET_VER
     model = load_inference(file_name; reverse_dims=false)
     output_dict = model(input_dict)
 
-    if y isa Tuple
-        y_onnx = tuple([prepare_output(v) for v in values(output_dict)]...)
-    else
-        y_onnx = prepare_output(first(values(output_dict)))
-    end
+    prepared_output = Tuple(prepare_output(v) for v in values(output_dict))
+    y_onnx = ONNXExport.nest_tuple(prepared_output, y)
 
     return y, y_onnx
 end
@@ -64,19 +61,13 @@ function test_model(
 
     # Save model to ONNX.
     file_name = tempname() * ".onnx"
-    if x isa Tuple
-        input = x
-        f = (x...) -> first(Lux.apply(model, x, ps, st))
-    else
-        input = (x,)
-        f = x -> first(Lux.apply(model, x, ps, st))
-    end
-    symbolic_input = symbolic_batch ? make_batched.(input) : input
+    f(x) = first(Lux.apply(model, x, ps, st))
+    symbolic_input = symbolic_batch ? ONNXExport.map_tuple(make_batched, x) : x
     opsets = [
         ONNXExport.OperatorSetIdProto("", opset_version),
         ONNXExport.OperatorSetIdProto("com.microsoft", 1),
     ]
-    onnx_model = ONNXExport.trace(f, symbolic_input...; opset_import=opsets)
+    onnx_model = ONNXExport.trace(f, symbolic_input; opset_import=opsets)
     ONNXExport.save(file_name, onnx_model)
     @info "Saved model at $file_name"
 
@@ -86,16 +77,13 @@ function test_model(
 
     # Evaluate ONNX model.
     input_names = [vi.name for vi in onnx_model.graph.input]
-    input_dict = Dict(zip(input_names, prepare_input.(input)))
+    input_dict = Dict(zip(input_names, prepare_input.(ONNXExport.flatten_tuple(x))))
 
     model = load_inference(file_name; reverse_dims=false)
     output_dict = model(input_dict)
 
-    if y isa Tuple
-        y_onnx = tuple([prepare_output(v) for v in values(output_dict)]...)
-    else
-        y_onnx = prepare_output(first(values(output_dict)))
-    end
+    prepared_output = Tuple(prepare_output(v) for v in values(output_dict))
+    y_onnx = ONNXExport.nest_tuple(prepared_output, y)
 
     return y, y_onnx
 end

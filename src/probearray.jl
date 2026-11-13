@@ -1,7 +1,6 @@
 struct ProbeArray{T,N} <: AbstractArray{T,N}
     name::String
     size::ProbeDims{N}
-    # TODO: Add tuple for denotations?
 
     function ProbeArray{T,N}(name::String, size::ProbeDims{N}) where {T,N}
         check_probe(T)
@@ -21,7 +20,7 @@ end
 function ProbeArray{T}(name::String, dims::ProbeDims{N}) where {T,N}
     return ProbeArray{T,N}(name, dims)
 end
-ProbeArray{T}(A::ProbeArray) where {T} = ProbeArray{T,ndims(A)}(A::ProbeArray)
+ProbeArray{T}(A::ProbeArray) where {T} = ProbeArray{T,ndims(A)}(A)
 function ProbeArray{T,N}(A::ProbeArray{S,N}) where {T,N,S}
     if S == T
         @warn "Converting from ProbeArray{$S} to ProbeArray{$T} is a no-op. This should not happen."
@@ -147,12 +146,6 @@ end
 # TODO: Remove?
 function to_value_info(A::ProbeArray)
     return TensorValueInfoProto(A.name, eltype(A), reverse(raw_size(A)))
-end
-function value_info_list(As::Tuple)
-    return [to_value_info(A) for A in As]
-end
-function value_info_list(A)
-    return [to_value_info(A)]
 end
 
 function unsupported(f)

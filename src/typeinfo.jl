@@ -35,6 +35,13 @@ Base.eltype(ti::TypeInfo) = ti.T
 raw_size(ti::TypeInfo) = ti.dims
 isscalar(ti::TypeInfo) = ti.isscalar
 
-type_info(ti::TypeInfo) = ti
-type_info(A::AbstractArray) = TypeInfo(eltype(A), size(A))
-type_info(x::Number) = TypeInfo(typeof(x))
+type_info(ti::TypeInfo; name=name(ti)) = TypeInfo(name, ti.T, ti.dims, ti.isscalar)
+type_info(A::AbstractArray; name="") = TypeInfo(name, eltype(A), size(A))
+type_info(x::Number; name="") = TypeInfo(name, typeof(x))
+type_info(x::Tuple) = map(type_info, x)
+function type_info(x; name="")
+    return throw(ArgumentError("$(typeof(x)) cannot be converted to TypeInfo."))
+end
+
+type_info(A::ProbeArray; name=name(A)) = TypeInfo(name, eltype(A), raw_size(A))
+type_info(x::ProbeNumber; name=name(x)) = TypeInfo(name, eltype(x), raw_size(x))

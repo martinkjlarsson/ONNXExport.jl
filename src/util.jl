@@ -1,6 +1,30 @@
 as_tuple(x::Tuple) = x
 as_tuple(x) = (x,)
 
+flatten_tuple(x::Tuple) = (flatten_tuple(first(x))..., flatten_tuple(Base.tail(x))...)
+flatten_tuple(::Tuple{}) = ()
+flatten_tuple(x) = (x,)
+
+function nest_tuple(x::Tuple, pattern)
+    x, nested = _nest_tuple(x, pattern)
+    isempty(x) || throw(ArgumentError("pattern contains fewer elements than x."))
+    return nested
+end
+function _nest_tuple(x::Tuple, pattern::Tuple)
+    y = map(pattern) do n
+        x, nested = _nest_tuple(x, n)
+        return nested
+    end
+    return x, y
+end
+_nest_tuple(x::Tuple, ::Any) = Base.tail(x), first(x)
+function _nest_tuple(::Tuple{}, ::Any)
+    return throw(ArgumentError("x contains fewer elements than pattern."))
+end
+
+map_tuple(f, x::Tuple) = map(y -> map_tuple(f, y), x)
+map_tuple(f, x) = f(x)
+
 expand_tuple(i::Tuple, _) = i
 expand_tuple(i, n) = ntuple(Returns(i), n)
 

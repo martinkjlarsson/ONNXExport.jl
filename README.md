@@ -23,7 +23,7 @@ using ONNXExport
 f(x, y) = x .+ y .- 3
 ONNXExport.save("model.onnx", f, rand(Float32, 3, 4), rand(Float32, 3))
 ```
-All inputs to and outputs from the function `f` must be `AbstractArray`s or `Number`s. To export Lux models, we wrap `Lux.apply` in a function respecting this.
+All inputs to and outputs from the function `f` must be `AbstractArray`s, `Number`s, or tuples thereof. To export Lux models, we wrap `Lux.apply` in a function respecting this.
 ```julia
 using ONNXExport, Lux, Random
 

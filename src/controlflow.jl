@@ -57,6 +57,7 @@ function scan_onnx(
     end
     graph, outputs = trace_sub_function(f, init_state_elts..., scan_input_elts...)
 
+    @assert outputs isa Tuple "Expected a tuple of outputs."
     @assert length(outputs) >= N "f must have at least N=$N outputs; got $(length(outputs))"
 
     graph_state_outputs = outputs[1:N]

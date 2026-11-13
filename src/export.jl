@@ -27,7 +27,7 @@ function add_input_value(ti::TypeInfo)
 end
 
 function trace_function(
-    f::Function, inputs::TypeInfo...; opts::ExportOptions, output_names=nothing
+    f::Function, inputs::Union{TypeInfo,Tuple}...; opts::ExportOptions, output_names=nothing
 )
     ns = Namespace()
     return with(NAMESPACE => ns) do
@@ -36,12 +36,10 @@ function trace_function(
             f, inputs...; graph_name=gn, opts=opts, output_names=output_names
         )
     end
-
-    return graph
 end
 
 function trace_sub_function(
-    f::Function, inputs::TypeInfo...; opts::ExportOptions=GRAPH_CONTEXT[].opts
+    f::Function, inputs::Union{TypeInfo,Tuple}...; opts::ExportOptions=GRAPH_CONTEXT[].opts
 )
     gn = get_graph_name("graph")
 
@@ -51,19 +49,19 @@ function trace_sub_function(
 end
 
 function trace_common(
-    f::Function, inputs::TypeInfo...; graph_name, opts, output_names=nothing
+    f::Function, inputs::Union{TypeInfo,Tuple}...; graph_name, opts, output_names=nothing
 )
     verify_input_output_names(inputs, output_names)
 
     ctx = GraphContext(opts)
 
     return with(GRAPH_CONTEXT => ctx) do
-        inputs = create_probe.(inputs)
-        outputs = f(inputs...)
-        outputs = as_tuple(outputs)
-        outputs = probe(outputs)
+        inputs = map_tuple(create_probe, inputs)
 
-        for out in outputs
+        outputs = f(inputs...)
+        outputs = probe(outputs) # In case function returns constants.
+
+        for out in flatten_tuple(outputs)
             if !isprobe(out)
                 error(
                     "The traced function returned an argument of type $(typeof(out)), " *
@@ -74,30 +72,27 @@ function trace_common(
 
         # An output with the same name as an input or other output may cause issues on
         # runtime. Insert Identity operator as needed.
-        used_names = Set{String}(name(A) for A in inputs)
-        outputs = map(outputs) do output
+        used_names = Set{String}(name(A) for A in flatten_tuple(inputs))
+        outputs = map_tuple(outputs) do output
             if name(output) ∈ used_names
-                return onnx_op("Identity", output)
+                output = onnx_op("Identity", output)
             end
             push!(used_names, name(output))
             return output
         end
 
-        ivi = value_info_list(inputs)
-        ovi = value_info_list(outputs)
+        ivi = collect(to_value_info.(flatten_tuple(inputs)))
+        ovi = collect(to_value_info.(flatten_tuple(outputs)))
 
         graph = GraphProto(
             graph_name, ctx.nodes, ivi, ovi, ctx.inits; value_info=ctx.values
         )
 
-        # Rename outputs.
+        # Rename outputs and convert to type infos.
         if isnothing(output_names)
-            for i in eachindex(ovi)
-                new_name = get_value_name("output")
-                rename_value!(graph, ovi[i].name, new_name)
-            end
-        elseif length(output_names) == length(ovi)
-            for (i, new_name) in enumerate(output_names)
+            output_names = ntuple(_ -> get_value_name("output"), length(ovi))
+        else
+            for new_name in output_names
                 if has_value(new_name)
                     throw(
                         ArgumentError(
@@ -105,9 +100,11 @@ function trace_common(
                         ),
                     )
                 end
-                rename_value!(graph, ovi[i].name, new_name)
             end
-        else
+        end
+        old_names = Tuple(vi.name for vi in ovi)
+        rename_map = Dict(zip(old_names, output_names))
+        if length(old_names) != length(output_names)
             throw(
                 ArgumentError(
                     "The length of output_names must match the number of outputs. Got " *
@@ -116,14 +113,20 @@ function trace_common(
                 ),
             )
         end
+        for (old_name, new_name) in zip(old_names, output_names)
+            rename_value!(graph, old_name, new_name)
+        end
+        output_specs = map_tuple(outputs) do output
+            return type_info(output; name=rename_map[name(output)])
+        end
 
-        return graph, outputs
+        return graph, output_specs
     end
 end
 
-function verify_input_output_names(inputs, output_names) where {N}
+function verify_input_output_names(inputs, output_names)
     input_names = Set{String}()
-    for input in inputs
+    for input in flatten_tuple(inputs)
         fn = name(input)
         if isempty(fn)
             continue
@@ -149,15 +152,15 @@ end
 
 Trace the function `f` called with the arguments `inputs...` and create an ONNX model.
 
-The input arguments can be any `AbstractArray{<:Number}` or `Number`, provided the element
-type has a corresponding ONNX tensor data type. This is true for most Julia `Number`s. The
-arguments are only used to infer the element type and size. The values themselves are not
-used. Alternative, the input arguments can be instances of `TypeInfo`, which enables
-specifying symbolic dimensions (dimensions of unknown size) and providing input names.
+The input arguments can be any `AbstractArray{<:Number}`, `Number`, `TypeInfo`, or nested
+tuples thereof. The element types must have a corresponding ONNX tensor data type, which is
+true for most Julia `Number`s. The arguments are only used to infer the element type and
+size. The values themselves are not used. Named inputs and inputs with symbolic dimensions
+(dimensions of unknown size) are possible by using the `TypeInfo` type.
 
 # Arguments
-- `output_names::Union{Nothing,NTuple{NO,String}}=nothing`: names to assign to the output
-  nodes of the graph. If `nothing`, the names default to "output1", "output2", etc.
+- `output_names::Union{Nothing,Tuple{Vararg{String}}}=nothing`: names to assign to the
+  output nodes of the graph. If `nothing`, the names default to "output1", "output2", etc.
 - `opset_version::Int=21`: the version of the default ai.onnx opset to target. Later
   versions allow for newer ONNX operators and possibly better performance but may not be
   supported by certain runtimes. This argument does nothing if `opset_import` is provided.
@@ -189,15 +192,15 @@ See also [`save`](@ref).
 """
 function trace(
     f::Function,
-    inputs::Union{AbstractArray{<:Number},Number,TypeInfo}...;
-    output_names::Union{Nothing,NTuple{NO,String}}=nothing,
+    inputs::Union{AbstractArray{<:Number},Number,TypeInfo,Tuple}...;
+    output_names::Union{Nothing,Tuple{Vararg{String}}}=nothing,
     opset_version::Int=21,
     ir_version=10,
     opset_import=[OperatorSetIdProto("", opset_version)],
     producer_name=string(ONNXExport) * ".jl",
     producer_version=string(pkgversion(ONNXExport)),
     kwargs...,
-) where {NO}
+)
     opts = ExportOptions(opset_import)
 
     if !has_minimum_opset(opts, "", 21)
@@ -214,7 +217,7 @@ function trace(
         )
     end
 
-    inputs = type_info.(inputs)
+    inputs = type_info(inputs)
     graph, _ = trace_function(f, inputs...; opts, output_names)
     model = ModelProto(
         graph; ir_version, opset_import, producer_name, producer_version, kwargs...
