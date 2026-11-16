@@ -23,9 +23,25 @@ for (f, op_type) in [
     end
 end
 
+Base.exp2(A::AbstractProbeNumber) = 2^float(A)
+Base.exp10(A::AbstractProbeNumber) = 10^float(A)
+function Base.expm1(A::AbstractProbeNumber{T}) where {T}
+    if has_minimum_opset("", 29)
+        return onnx_op("Expm1", float(A))
+    else
+        return exp(A) - one(float(T))
+    end
+end
+
 Base.log2(A::AbstractProbeNumber{T}) where {T} = log(float(A)) * float(T)(inv(log(2)))
 Base.log10(A::AbstractProbeNumber{T}) where {T} = log(float(A)) * float(T)(inv(log(10)))
-Base.log1p(A::AbstractProbeNumber{T}) where {T} = log(one(float(T)) + float(A))
+function Base.log1p(A::AbstractProbeNumber{T}) where {T}
+    if has_minimum_opset("", 29)
+        return onnx_op("Log1p", float(A))
+    else
+        return log(one(float(T)) + float(A))
+    end
+end
 
 for (f, op_type) in [
     (:abs, "Abs")

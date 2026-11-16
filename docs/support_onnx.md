@@ -57,7 +57,7 @@ The following ONNX operators are used somewhere for export:
 - [x] Equal
 - [x] Erf
 - [x] Exp
-- [ ] Expm1
+- [x] Expm1
 - [x] Expand
 - [x] EyeLike
 - [x] Flatten
@@ -95,7 +95,7 @@ The following ONNX operators are used somewhere for export:
 - [x] LessOrEqual
 - [ ] LinearAttention
 - [x] Log
-- [ ] Log1p
+- [x] Log1p
 - [ ] LogCumSumExp
 - [x] LogSoftmax
 - [ ] Loop

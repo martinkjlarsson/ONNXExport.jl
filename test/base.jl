@@ -259,10 +259,16 @@ end
     y, y_onnx = test_function(f8, a, b)
     @test y_onnx ≈ y
 
-    f9(x) = log(x) + log2(x) + log10(x) + log1p(x)
-    x = 13.0f0
+    f9(x) = exp(x) + exp2(x) + exp10(x) + expm1(x)
+    x = 1.3f0
 
     y, y_onnx = test_function(f9, x)
+    @test y_onnx ≈ y
+
+    f10(x) = log(x) + log2(x) + log10(x) + log1p(x)
+    x = 13.0f0
+
+    y, y_onnx = test_function(f10, x)
     @test y_onnx ≈ y
 end
 
