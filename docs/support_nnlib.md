@@ -31,8 +31,18 @@
 
 ## Attention
 - [ ] NNlib.dot_product_attention
-- [ ] NNlib.dot_product_attention_scores
+- [ ] NNlib.scaled_dot_product_attention_with_weights
 - [ ] NNlib.make_causal_mask
+- [ ] NNlib.is_fused_attention
+
+## Rotary Position Embedding
+- [ ] NNlib.rotary_embedding_table
+- [ ] NNlib.apply_rotary_embedding
+
+## State-Space and Linear-Attention Layers
+- [ ] NNlib.causal_conv1d
+- [ ] NNlib.ssd_scan
+- [ ] NNlib.gated_delta_rule
 
 ## Softmax
 - [x] NNlib.softmax
@@ -84,6 +94,14 @@
 
 ## Sampling
 - [x] NNlib.grid_sample
+
+## Normalization
+- [ ] NNlib.normalise
+- [ ] NNlib.batchnorm
+- [ ] NNlib.instancenorm
+- [ ] NNlib.groupnorm
+- [ ] NNlib.layernorm
+- [ ] NNlib.rmsnorm
 
 ## Losses
 - [ ] NNlib.ctc_loss

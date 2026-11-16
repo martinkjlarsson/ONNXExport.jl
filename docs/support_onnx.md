@@ -47,6 +47,7 @@ The following ONNX operators are used somewhere for export:
 - [ ] DeformConv
 - [x] DepthToSpace
 - [ ] DequantizeLinear
+- [ ] DequantizePacked
 - [x] Det
 - [x] Div
 - [x] Dropout
@@ -56,6 +57,7 @@ The following ONNX operators are used somewhere for export:
 - [x] Equal
 - [x] Erf
 - [x] Exp
+- [ ] Expm1
 - [x] Expand
 - [x] EyeLike
 - [x] Flatten
@@ -73,6 +75,7 @@ The following ONNX operators are used somewhere for export:
 - [x] GreaterOrEqual
 - [x] GridSample
 - [x] GroupNormalization
+- [ ] GroupedMatMul
 - [x] HammingWindow
 - [x] HannWindow
 - [x] HardSigmoid
@@ -92,6 +95,8 @@ The following ONNX operators are used somewhere for export:
 - [x] LessOrEqual
 - [ ] LinearAttention
 - [x] Log
+- [ ] Log1p
+- [ ] LogCumSumExp
 - [x] LogSoftmax
 - [ ] Loop
 - [x] LpNormalization
@@ -121,6 +126,7 @@ The following ONNX operators are used somewhere for export:
 - [ ] OptionalHasElement
 - [x] Or
 - [x] PRelu
+- [ ] Pack
 - [x] Pad
 - [x] Pow
 - [ ] QLinearConv
@@ -199,6 +205,7 @@ The following ONNX operators are used somewhere for export:
 - [x] Transpose
 - [x] Trilu
 - [x] Unique
+- [ ] Unpack
 - [x] Unsqueeze
 - [ ] Upsample *(deprecated and replaced with Resize)*
 - [x] Where
