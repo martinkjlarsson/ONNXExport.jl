@@ -27,9 +27,9 @@ The following is the supported and tested Lux layers. Tested layers may break wh
     - [x] MaxPool
     - [x] MeanPool
 * Recurrent Layers
-    - [ ] GRUCell
-    - [ ] LSTMCell
-    - [ ] RNNCell
+    - [x] GRUCell
+    - [x] LSTMCell
+    - [x] RNNCell
     - [ ] Recurrence
     - [ ] StatefulRecurrentCell
     - [ ] BidirectionalRNN

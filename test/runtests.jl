@@ -31,6 +31,7 @@ include("utils.jl")
         include("lux/luxlib.jl")
         include("lux/normalization.jl")
         include("lux/pooling.jl")
+        include("lux/recurrent.jl")
         include("lux/upsampling.jl")
     end
     @testset "MLUtils" begin

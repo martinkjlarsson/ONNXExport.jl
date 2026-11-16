@@ -40,6 +40,7 @@ include("array.jl")
 include("random.jl")
 include("conv.jl")
 include("audio.jl")
+include("luxext.jl")
 
 @public save, trace
 @public stft

@@ -9,7 +9,7 @@ end
 
 function (spe::SinusoidalPositionalEmbedding)(x::ProbeArray, ps, st::NamedTuple)
     return ONNXExport.with_prefix("SinusoidalPositionalEmbedding") do
-        y = ONNXExport.unsqueeze(match_eltype(spe, ps, st, x), 1)
+        y = unsqueeze(match_eltype(spe, ps, st, x), 1)
         y = y .* probe(st.sigmas, "sigmas")
         z = vcat(sin.(y), cos.(y)) .* probe(spe.scale, "scale")
         return z, st

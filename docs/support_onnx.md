@@ -60,7 +60,7 @@ The following ONNX operators are used somewhere for export:
 - [x] EyeLike
 - [x] Flatten
 - [x] Floor
-- [ ] GRU
+- [x] GRU
 - [x] Gather
 - [x] GatherElements
 - [x] GatherND
@@ -85,7 +85,7 @@ The following ONNX operators are used somewhere for export:
 - [x] IsInf
 - [x] IsNaN
 - [ ] LRN
-- [ ] LSTM
+- [x] LSTM
 - [x] LayerNormalization
 - [x] LeakyRelu
 - [x] Less
@@ -127,7 +127,7 @@ The following ONNX operators are used somewhere for export:
 - [ ] QLinearMatMul
 - [ ] QuantizeLinear
 - [x] RMSNormalization
-- [ ] RNN
+- [x] RNN
 - [x] RandomNormal
 - [x] RandomNormalLike
 - [x] RandomUniform
