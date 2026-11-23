@@ -266,12 +266,10 @@ function Base.accumulate(
     init::Union{Number,Nothing}=nothing,
 ) where {T}
     if isnothing(dims)
-        # TODO: This results in unnecessary rehapes for vectors.
-        #       This is not a huge issue but perhaps avoidable.
         return reshape(accumulate(op, vec(A); dims=1, init), size(A))
     end
     if dims > ndims(A)
-        return A
+        return VERSION >= v"1.14-beta" ? op.(init, A) : A
     end
 
     if isnothing(init)
