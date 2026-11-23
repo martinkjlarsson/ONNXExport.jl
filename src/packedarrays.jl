@@ -116,7 +116,7 @@ function _cat(dims, As::PackedArray{T,<:Any,NE}...) where {T,NE}
     else
         dims_parent = Tuple(dim + NE for dim in dims)
     end
-    B = cat(dims_parent, (A.parent for A in As)...)
+    B = cat((A.parent for A in As)...; dims=dims_parent)
 
     return PackedArray(T, NE, B)
 end

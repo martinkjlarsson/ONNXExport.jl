@@ -30,9 +30,9 @@ The following is the supported and tested Lux layers. Tested layers may break wh
     - [x] GRUCell
     - [x] LSTMCell
     - [x] RNNCell
-    - [ ] Recurrence
+    - [x] Recurrence
     - [ ] StatefulRecurrentCell
-    - [ ] BidirectionalRNN
+    - [x] BidirectionalRNN
 * Linear Layers
     - [x] Bilinear
     - [x] Dense

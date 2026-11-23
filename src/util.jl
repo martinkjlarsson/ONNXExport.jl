@@ -17,9 +17,9 @@ function _nest_tuple(x::Tuple, pattern::Tuple)
     end
     return x, y
 end
-_nest_tuple(x::Tuple, ::Any) = Base.tail(x), first(x)
-function _nest_tuple(::Tuple{}, ::Any)
-    return throw(ArgumentError("x contains fewer elements than pattern."))
+function _nest_tuple(x::Tuple, ::Any)
+    isempty(x) && throw(ArgumentError("x contains fewer elements than pattern."))
+    return Base.tail(x), first(x)
 end
 
 map_tuple(f, x::Tuple) = map(y -> map_tuple(f, y), x)

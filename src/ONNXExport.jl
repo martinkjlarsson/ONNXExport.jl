@@ -24,10 +24,11 @@ include("graph.jl")
 include("probe.jl")
 include("probearray.jl")
 include("probenumber.jl")
+include("broadcasting.jl")
+include("probearrayofarrays.jl")
 include("range.jl")
 include("typeinfo.jl")
 include("export.jl")
-include("broadcasting.jl")
 include("math.jl")
 include("indexing.jl")
 include("arraymath.jl")
@@ -51,6 +52,8 @@ export NullProbe,
     ProbeVector,
     ProbeScalar,
     ProbeNumber,
+    ProbeArrayOfArrays,
+    ProbeVectorOfArrays,
     AbstractProbeNumber,
     BroadcastProbe,
     ProbeRNG,
