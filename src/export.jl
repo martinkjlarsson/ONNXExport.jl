@@ -1,3 +1,31 @@
+struct Model
+    input_specs::Union{TypeInfo,Tuple}
+    output_specs::Union{TypeInfo,Tuple}
+    proto::ModelProto
+end
+
+function Base.show(io::IO, model::Model)
+    nin = length(flatten_tuple(model.input_specs))
+    nout = length(flatten_tuple(model.output_specs))
+    return print(io, Model, " with ", nin, " inputs and ", nout, " outputs")
+end
+
+"""
+    ONNXExport.runtime_model(model::ONNXExport.Model; kwargs...)
+
+Construct a callable model that uses ONNX Runtime for inference.
+
+The returned model can be called in the same way as the original traced function, using ONNX
+Runtime as inference engine. ONNXRunTime.jl must be loaded before calling this function. Any
+provided keyword arguments are passed on to `ONNXRunTime.load_inference` to control
+execution provider, logging, and more.
+
+See also [`ONNXRunTime.load_inference`](https://jw3126.github.io/ONNXRunTime.jl/stable/api/#ONNXRunTime.load_inference-Tuple{AbstractString}).
+"""
+function runtime_model(model; kwargs...)
+    return error("ONNXRunTime.jl must be loaded in order to run models.")
+end
+
 function output_name(op_type)
     return op_type * "_output"
 end
@@ -217,15 +245,19 @@ function trace(
         )
     end
 
-    inputs = type_info(inputs)
-    graph, _ = trace_function(f, inputs...; opts, output_names)
+    input_specs = type_info(inputs)
+    graph, output_specs = trace_function(f, input_specs...; opts, output_names)
     model = ModelProto(
         graph; ir_version, opset_import, producer_name, producer_version, kwargs...
     )
 
+    # The inputs may have been renamed inside trace_function.
+    input_names = nest_tuple(Tuple(vi.name for vi in graph.input), input_specs)
+    input_specs = map_tuple((ti, name) -> type_info(ti; name), input_specs, input_names)
+
     ONNXHelper.optimize_dead_ops!(model)
 
-    return model
+    return Model(input_specs, output_specs, model)
 end
 
 """
@@ -250,17 +282,19 @@ function save(io::IO, f::Function, inputs...; kwargs...)
 end
 
 """
-    save(file_name::String, model::ModelProto)
-    save(io::IO, model::ModelProto)
+    save(file_name::String, model::Model)
+    save(io::IO, model::Model)
 
 Save a traced ONNX model to file or IO.
 
 See also [`trace`](@ref).
 """
-function save(file_name::String, model::ModelProto)
-    return ONNXHelper.save(file_name, model)
+function save(file_name::String, model::Model)
+    ONNXHelper.save(file_name, model.proto)
+    return model
 end
 
-function save(io::IO, model::ModelProto)
-    return ONNXHelper.save(io, model)
+function save(io::IO, model::Model)
+    ONNXHelper.save(io, model.proto)
+    return model
 end

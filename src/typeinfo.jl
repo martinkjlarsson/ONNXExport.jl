@@ -44,4 +44,30 @@ function type_info(x; name="")
 end
 
 type_info(A::ProbeArray; name=name(A)) = TypeInfo(name, eltype(A), raw_size(A))
-type_info(x::ProbeNumber; name=name(x)) = TypeInfo(name, eltype(x), raw_size(x))
+type_info(x::ProbeNumber; name=name(x)) = TypeInfo(name, eltype(x))
+
+function verify_specs(x::Number, spec::TypeInfo)
+    typeof(x) == eltype(spec) && isscalar(spec) && return nothing
+    return error("Expected value matching $spec but got a $(typeof(x)).")
+end
+function verify_specs(x::AbstractArray, spec::TypeInfo)
+    dim_correct = mapreduce(&, size(x), raw_size(spec)) do dim, dim_spec
+        return dim_spec isa Symbol || dim == dim_spec
+    end
+    eltype(x) == eltype(spec) && dim_correct && return nothing
+    return error("Expected value matching $spec but got a $(typeof(x)) of size $(size(x)).")
+end
+function verify_specs(xs::Tuple, specs::Tuple)
+    if length(xs) != length(specs)
+        error("Expected tuple of length $(length(specs)) but got $(length(xs)).")
+    end
+    for (x, spec) in zip(xs, specs)
+        verify_specs(x, spec)
+    end
+end
+function verify_specs(x::Any, specs::Tuple)
+    return error("Expected tuple of length $(length(specs)) but got a $(typeof(x)).")
+end
+function verify_specs(xs::Tuple, spec::TypeInfo)
+    return error("Expected a value matching $spec but got a tuple of length $(length(xs)).")
+end

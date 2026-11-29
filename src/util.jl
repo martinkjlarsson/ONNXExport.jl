@@ -22,8 +22,8 @@ function _nest_tuple(x::Tuple, ::Any)
     return Base.tail(x), first(x)
 end
 
-map_tuple(f, x::Tuple) = map(y -> map_tuple(f, y), x)
-map_tuple(f, x) = f(x)
+map_tuple(f, x::Tuple...) = map(y::Vararg -> map_tuple(f, y...), x...)
+map_tuple(f, x...) = f(x...)
 
 expand_tuple(i::Tuple, _) = i
 expand_tuple(i, n) = ntuple(Returns(i), n)

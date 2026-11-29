@@ -1,10 +1,5 @@
 const OPSET_VERSION = 21
 
-prepare_input(A::AbstractArray) = A
-prepare_input(scalar::Number) = fill(scalar)
-prepare_output(A::AbstractArray) = A
-prepare_output(scalar::AbstractArray{T,0}) where {T} = scalar[]
-
 function test_function(f::Function, x...; evaluate=true, opset_version=OPSET_VERSION)
     # Evaluate function in Julia.
     y = f(x...)
@@ -15,8 +10,7 @@ function test_function(f::Function, x...; evaluate=true, opset_version=OPSET_VER
         ONNXExport.OperatorSetIdProto("", opset_version),
         ONNXExport.OperatorSetIdProto("com.microsoft", 1),
     ]
-    onnx_model = ONNXExport.trace(f, x...; opset_import=opsets)
-    ONNXExport.save(file_name, onnx_model)
+    onnx_model = ONNXExport.save(file_name, f, x...; opset_import=opsets)
     @info "Saved model for $f at $file_name"
 
     if !evaluate
@@ -24,14 +18,9 @@ function test_function(f::Function, x...; evaluate=true, opset_version=OPSET_VER
     end
 
     # Evaluate ONNX function.
-    input_names = [vi.name for vi in onnx_model.graph.input]
-    input_dict = Dict(input_names[i] => prepare_input(x[i]) for i in eachindex(x))
-
-    model = load_inference(file_name; reverse_dims=false)
-    output_dict = model(input_dict)
-
-    prepared_output = Tuple(prepare_output(v) for v in values(output_dict))
-    y_onnx = ONNXExport.nest_tuple(prepared_output, y)
+    f_onnx = ONNXExport.runtime_model(onnx_model)
+    y_onnx = f_onnx(x...)
+    release(f_onnx.session)
 
     return y, y_onnx
 end
@@ -67,8 +56,7 @@ function test_model(
         ONNXExport.OperatorSetIdProto("", opset_version),
         ONNXExport.OperatorSetIdProto("com.microsoft", 1),
     ]
-    onnx_model = ONNXExport.trace(f, symbolic_input; opset_import=opsets)
-    ONNXExport.save(file_name, onnx_model)
+    onnx_model = ONNXExport.save(file_name, f, symbolic_input; opset_import=opsets)
     @info "Saved model at $file_name"
 
     if !evaluate
@@ -76,14 +64,9 @@ function test_model(
     end
 
     # Evaluate ONNX model.
-    input_names = [vi.name for vi in onnx_model.graph.input]
-    input_dict = Dict(zip(input_names, prepare_input.(ONNXExport.flatten_tuple(x))))
-
-    model = load_inference(file_name; reverse_dims=false)
-    output_dict = model(input_dict)
-
-    prepared_output = Tuple(prepare_output(v) for v in values(output_dict))
-    y_onnx = ONNXExport.nest_tuple(prepared_output, y)
+    f_onnx = ONNXExport.runtime_model(onnx_model)
+    y_onnx = f_onnx(x)
+    release(f_onnx.session)
 
     return y, y_onnx
 end
