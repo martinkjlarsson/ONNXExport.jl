@@ -6,13 +6,13 @@ function NNlib.hamming_window(
     β::T=T(0.46),
 ) where {T<:Real}
     new_dims = (ONNXExport.dimension_name(),)
-    attr=(output_datatype=Int(tensor_type(T)), periodic=periodic)
+    attr = (output_datatype=Int(tensor_type(T)), periodic=periodic)
     y = onnx_op("HammingWindow", T, new_dims, window_length; attr=attr)
 
     onnx_α = T(0.54347825f0) # == 25f0 / 46f0
     onnx_β = T(0.45652175f0) # == 21f0 / 46f0 == 1f0 - 25f0 / 46f0
 
-    α==onnx_α && β==onnx_β && return y
+    α == onnx_α && β == onnx_β && return y
 
     @warn "The ONNX operator HammingWindow uses α=0.54347825 and β=0.45652175. The " *
         "current values (α=$α, β=$β) require rescaling and extra ONNX operations. " *
@@ -24,7 +24,7 @@ function NNlib.hann_window(
     window_length::ProbeNumber{Int}, ::Type{T}=Float32; periodic::Bool=true
 ) where {T<:Real}
     new_dims = (ONNXExport.dimension_name(),)
-    attr=(output_datatype=Int(tensor_type(T)), periodic=periodic)
+    attr = (output_datatype=Int(tensor_type(T)), periodic=periodic)
     return onnx_op("HannWindow", T, new_dims, window_length; attr=attr)
 end
 
@@ -91,7 +91,7 @@ function ONNXExport.stft(
     if isprobe(n_fft)
         dft_unique_bins = ONNXExport.dimension_name()
     else
-        dft_unique_bins = real_input ? n_fft÷2 + 1 : n_fft
+        dft_unique_bins = real_input ? n_fft ÷ 2 + 1 : n_fft
     end
     new_dims = (2, dft_unique_bins, n_frames, raw_size(x, 3))
 

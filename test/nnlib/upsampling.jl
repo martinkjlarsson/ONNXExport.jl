@@ -36,7 +36,7 @@
     @test y_onnx ≈ y
 
     # Note: We need to pick scales carefully for the outputs to match.
-    f6(x) = upsample_bilinear(x, (2.5, 10/3); align_corners=false)
+    f6(x) = upsample_bilinear(x, (2.5, 10 / 3); align_corners=false)
     x = rand(rng, Float32, 4, 3, 2, 1)
 
     y, y_onnx = test_function(f6, x)

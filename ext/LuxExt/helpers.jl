@@ -3,7 +3,7 @@ function (f::FlattenLayer{Nothing})(x::ProbeArray{T,N}, _, st::NamedTuple) where
 end
 
 function (f::FlattenLayer)(x::ProbeArray{T,N}, _, st::NamedTuple) where {T,N}
-    f.N == N-1 && return flatten(x), st
+    f.N == N - 1 && return flatten(x), st
 
     return reshape(x, :, size(x)[(f.N + 1):end]...), st
 end

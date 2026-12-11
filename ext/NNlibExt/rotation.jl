@@ -86,8 +86,8 @@ function NNlib.imrotate(
         grid_x = reshape(grid[1, :, :, :], (size1, size2, 1, batch))
         grid_y = reshape(grid[2, :, :, :], (size1, size2, 1, batch))
         tol = eps(T)
-        valid_x = (grid_x .>= T(1 / size1 - (1+tol))) .& (grid_x .< T(1 - 1 / size1))
-        valid_y = (grid_y .>= T(1 / size2 - (1+tol))) .& (grid_y .< T(1 - 1 / size2))
+        valid_x = (grid_x .>= T(1 / size1 - (1 + tol))) .& (grid_x .< T(1 - 1 / size1))
+        valid_y = (grid_y .>= T(1 / size2 - (1 + tol))) .& (grid_y .< T(1 - 1 / size2))
         return ifelse.(valid_x .& valid_y, sampled, zero(T))
     end
 

@@ -14,7 +14,7 @@ struct PackedArray{T,N,NE,A<:AbstractArray} <: AbstractArray{T,N}
     function PackedArray(::Type{T}, eldims::Int, parent::A) where {T,A<:AbstractArray}
         @assert 1 <= eldims <= ndims(A) "The element type must occupy at least one and " *
             "at most all of the parent dimensions."
-        return new{T,ndims(A)-eldims,eldims,A}(parent)
+        return new{T,ndims(A) - eldims,eldims,A}(parent)
     end
 end
 
@@ -36,7 +36,7 @@ Base.show(io::IO, ::MIME"text/plain", A::PackedArray) = show(io, A)
 
 Base.size(A::PackedArray) = ntuple(dim -> size(A, dim), ndims(A))
 Base.size(A::PackedArray, dim) = size(A, Int(dim))
-Base.size(A::PackedArray, dim::Int) = size(A.parent, dim+eldims(A))
+Base.size(A::PackedArray, dim::Int) = size(A.parent, dim + eldims(A))
 
 Base.length(A::PackedArray) = prod(size(A.parent)[(eldims(A) + 1):end])
 

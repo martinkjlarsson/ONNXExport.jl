@@ -4,7 +4,7 @@ const ProbeVectorOfArrays{TE,NE,NP} = ProbeArrayOfArrays{TE,NE,1,NP}
 function ProbeArrayOfArrays(eldims::Int, A::ProbeArray)
     return PackedArray(ProbeArray{eltype(A),eldims}, eldims, A)
 end
-ProbeVectorOfArrays(A::ProbeArray) = ProbeArrayOfArrays(ndims(A)-1, A)
+ProbeVectorOfArrays(A::ProbeArray) = ProbeArrayOfArrays(ndims(A) - 1, A)
 
 function Base.broadcasted(
     ::Base.Broadcast.DefaultArrayStyle, f, As::ProbeArrayOfArrays{TE,NE,N,NP}...

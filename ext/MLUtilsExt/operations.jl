@@ -24,7 +24,7 @@ function MLUtils.chunk(x::ProbeArray, n::Int; dims::Int=ndims(x))
             end
         end
 
-        onnx_op("Split", x, outputs; attr=(axis=ndims(x)-dims, num_outputs=n))
+        onnx_op("Split", x, outputs; attr=(axis=ndims(x) - dims, num_outputs=n))
 
         return collect(outputs)
     end
@@ -54,7 +54,7 @@ function MLUtils.chunk(x::ProbeArray; size, dims::Int=ndims(x))
             return value_info(eltype(x), new_dims, "output")
         end
 
-        onnx_op("Split", (x, split), outputs; attr=(axis=ndims(x)-dims, num_outputs=n))
+        onnx_op("Split", (x, split), outputs; attr=(axis=ndims(x) - dims, num_outputs=n))
 
         return collect(outputs)
     end
@@ -98,7 +98,7 @@ function MLUtils.topk(x::ProbeArray, k::Integer; dims::Integer=1, rev::Bool=true
 
     values = value_info(eltype(x), new_dims, "values")
     indices = value_info(Int64, new_dims, "indices")
-    attr=(axis=ndims(x) - dims, largest=rev)
+    attr = (axis=ndims(x) - dims, largest=rev)
 
     onnx_op("TopK", (x, probe(Int64[k])), (values, indices); attr=attr)
 

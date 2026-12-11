@@ -174,8 +174,8 @@ function lstm_reorder(W)
     n = size(W, 1) ÷ 4
     Wi = selectdim(W, 1, (1:n))
     Wf = selectdim(W, 1, (1:n) .+ n)
-    Wc = selectdim(W, 1, (1:n) .+ 2*n)
-    Wo = selectdim(W, 1, (1:n) .+ 3*n)
+    Wc = selectdim(W, 1, (1:n) .+ 2 * n)
+    Wo = selectdim(W, 1, (1:n) .+ 3 * n)
 
     return vcat(Wi, Wo, Wf, Wc)
 end
@@ -265,7 +265,7 @@ function gru_reorder(W)
     n = size(W, 1) ÷ 3
     Wr = selectdim(W, 1, (1:n))
     Wz = selectdim(W, 1, (1:n) .+ n)
-    Wh = selectdim(W, 1, (1:n) .+ 2*n)
+    Wh = selectdim(W, 1, (1:n) .+ 2 * n)
 
     return vcat(Wz, Wr, Wh)
 end
@@ -343,7 +343,7 @@ function (r::Recurrence)(x::ProbeArray, ps, st::NamedTuple)
     elseif r.ordering isa BatchLastIndex
         # ProbeVectorOfArrays slices along the last dimension. We must permute such that the
         # time/sequence dimension is last.
-        perm = (1:(ndims(x) - 2)..., ndims(x), ndims(x)-1)
+        perm = (1:(ndims(x) - 2)..., ndims(x), ndims(x) - 1)
         x = permutedims(x, perm)
     else
         error("$(typeof(r.ordering)) is an unknown and unsupported ordering.")
@@ -360,7 +360,7 @@ function (r::Recurrence{True})(x::ProbeVectorOfArrays, ps, st::NamedTuple)
 end
 
 function _recurrence(r::Recurrence, x::ProbeVectorOfArrays, ps, st)
-    return_sequence=dynamic(r.return_sequence)
+    return_sequence = dynamic(r.return_sequence)
 
     if r.cell isa RNNCell
         (y, carry), st = _rnn(

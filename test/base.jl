@@ -112,7 +112,7 @@ end
     y, y_onnx = test_function(f10, A, B)
     @test y_onnx ≈ y
 
-    f11(A) = reverse(A) + 10*reverse(A; dims=(1, 2))
+    f11(A) = reverse(A) + 10 * reverse(A; dims=(1, 2))
     A = rand(Float32, 2, 3, 4)
 
     y, y_onnx = test_function(f11, A)
@@ -438,7 +438,7 @@ end
     y, y_onnx = test_function(f2, a, b, c)
     @test y_onnx ≈ y
 
-    f3(a, b, c) = (a:b:c) + 10*(c:(-b):a)
+    f3(a, b, c) = (a:b:c) + 10 * (c:(-b):a)
     a = 7
     b = -2
     c = 1
@@ -446,10 +446,10 @@ end
     y, y_onnx = test_function(f3, a, b, c)
     @test y_onnx ≈ y
 
-    f4(a, b, c) = (a:b:c) + 10*(c:(-b):a)
+    f4(a, b, c) = (a:b:c) + 10 * (c:(-b):a)
     a = rand(rng, Float32)
     b = rand(rng, Float32)
-    c = a+b+8*rand(rng, Float32)
+    c = a + b + 8 * rand(rng, Float32)
 
     y, y_onnx = test_function(f4, a, b, c)
     @test y_onnx ≈ y

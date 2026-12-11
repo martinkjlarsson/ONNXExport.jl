@@ -11,7 +11,7 @@ function (BN::BatchNorm)(x::ProbeArray, ps, st::NamedTuple)
         @warn "Due to an issue in ONNXRunTime, exported models with training=true might not give correct results."
     end
 
-    attr = (epsilon=BN.epsilon, momentum=1-BN.momentum, training_mode=training_mode)
+    attr = (epsilon=BN.epsilon, momentum=1 - BN.momentum, training_mode=training_mode)
 
     if BN.affine isa True
         scale = ps.scale
@@ -131,7 +131,7 @@ end
 
 function (l::LayerNorm)(x::ProbeArray, ps, st::NamedTuple)
     return ONNXExport.with_prefix("LayerNorm") do
-        last_dim = layernorm_dim(l.dims, ndims(x), length(l.shape)+1)
+        last_dim = layernorm_dim(l.dims, ndims(x), length(l.shape) + 1)
         attr = (axis=ndims(x) - last_dim, epsilon=l.epsilon)
 
         # Drop trailing singleton dimensions on scale and bias to avoid bug in ONNX Runtime
@@ -174,7 +174,7 @@ function (l::LayerNorm)(x::ProbeArray, ps, st::NamedTuple)
     end
 end
 
-layernorm_dim(::Nothing, n, m) = n-m
+layernorm_dim(::Nothing, n, m) = n - m
 layernorm_dim(::Colon, n, _) = n
 function layernorm_dim(dims::Integer, _, _)
     dims == 1 || layernorm_error(dims)

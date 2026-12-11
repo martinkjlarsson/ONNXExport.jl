@@ -61,11 +61,11 @@ function NNlib.fold(
         x = ONNXExport.reshape_like(z, x)
     end
 
-    stride = ONNXExport.expand_tuple(stride, Val(N-2))
-    pad = ONNXExport.expand_tuple(pad, Val(2*(N-2)))
-    dilation = ONNXExport.expand_tuple(dilation, Val(N-2))
+    stride = ONNXExport.expand_tuple(stride, Val(N - 2))
+    pad = ONNXExport.expand_tuple(pad, Val(2 * (N - 2)))
+    dilation = ONNXExport.expand_tuple(dilation, Val(N - 2))
 
-    if length(pad) == N-2
+    if length(pad) == N - 2
         pad = ONNXExport.interleave_tuples(pad, pad)
     end
 

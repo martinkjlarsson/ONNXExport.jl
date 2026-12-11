@@ -17,7 +17,7 @@ function _range(start, step, stop)
     # TODO: This is ugly. Tidy up.
     T = promote_type(eltype(start), eltype(step), eltype(stop))
     @assert T <: Integer || T <: AbstractFloat "ONNX export of (:) is not supported for $T."
-    offset = T <: AbstractFloat ? eps(T)*sign(step) : sign(step)
+    offset = T <: AbstractFloat ? eps(T) * sign(step) : sign(step)
     return _range(promote(start, step, stop, offset)...)
 end
 function _range(
@@ -28,7 +28,7 @@ function _range(
 ) where {T}
     # The stop/limit of the ONNX Range operator is exclusive, so we must add an offset.
     new_dims = (dimension_name(),)
-    return onnx_op("Range", new_dims, start, stop+offset, step)
+    return onnx_op("Range", new_dims, start, stop + offset, step)
 end
 
 function Base.step(::ProbeVector)

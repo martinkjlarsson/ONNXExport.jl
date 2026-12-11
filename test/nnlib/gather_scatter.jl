@@ -14,7 +14,7 @@
     @test y_onnx ≈ y
 
     C = [1, 2, 3]
-    f2(A, B) = NNlib.gather(A, B) + 100*NNlib.gather(A, C)
+    f2(A, B) = NNlib.gather(A, B) + 100 * NNlib.gather(A, C)
     A = [1, 20, 300, 4000]
     B = [2, 4, 2]
 

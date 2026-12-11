@@ -6,7 +6,7 @@
 
     f1(n) =
         NNlib.hann_window(n, Float32; periodic=true) +
-        100*NNlib.hann_window(n, Float32; periodic=false)
+        100 * NNlib.hann_window(n, Float32; periodic=false)
     n = 128
 
     y, y_onnx = test_function(f1, n)
@@ -14,7 +14,7 @@
 
     f2(n) =
         NNlib.hamming_window(n, Float32; periodic=true) +
-        100*NNlib.hamming_window(n, Float32; periodic=false)
+        100 * NNlib.hamming_window(n, Float32; periodic=false)
     n = 128
 
     y, y_onnx = test_function(f2, n)
@@ -22,7 +22,8 @@
 
     f3(n) =
         NNlib.hamming_window(n, Float32; periodic=true, α=0.54347825f0, β=0.45652175f0) +
-        100*NNlib.hamming_window(n, Float32; periodic=false, α=0.54347825f0, β=0.45652175f0)
+        100 *
+        NNlib.hamming_window(n, Float32; periodic=false, α=0.54347825f0, β=0.45652175f0)
     n = 128
 
     y, y_onnx = test_function(f3, n)

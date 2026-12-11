@@ -8,11 +8,11 @@ function conv_onnx(
     cross_correlation=true,
     groups=1,
 ) where {T,N}
-    stride = expand_tuple(stride, Val(N-2))
-    pad = expand_tuple(pad, Val(2*(N-2)))
-    dilation = expand_tuple(dilation, Val(N-2))
+    stride = expand_tuple(stride, Val(N - 2))
+    pad = expand_tuple(pad, Val(2 * (N - 2)))
+    dilation = expand_tuple(dilation, Val(N - 2))
 
-    if length(pad) == N-2
+    if length(pad) == N - 2
         pad = interleave_tuples(pad, pad)
     end
 

@@ -53,5 +53,5 @@
     x = rand(rng, Float32, 4, 3)
 
     y, y_onnx = test_model(rng, model, x)
-    @test y_onnx ≈ y atol=1e-2
+    @test y_onnx ≈ y atol = 1e-2
 end

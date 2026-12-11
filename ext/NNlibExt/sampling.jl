@@ -19,7 +19,7 @@ function NNlib.grid_sample(
             "types may not be supported by ONNX Runtime."
     end
 
-    iC = raw_size(input, N-1)
+    iC = raw_size(input, N - 1)
     iN = raw_size(input, N)
     output_size = raw_size(grid)[2:(end - 1)]
     new_dims = (output_size..., iC, iN)

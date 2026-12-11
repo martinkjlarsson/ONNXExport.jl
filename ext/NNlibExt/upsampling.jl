@@ -4,7 +4,7 @@ function NNlib.upsample_nearest(x::ProbeArray, scales::NTuple{S,<:Integer}) wher
 
     roi = probe(nothing)
     scales_probe = probe(collect(Float32, reverse(full_scales)), "scales")
-    attr=(mode="nearest",)
+    attr = (mode="nearest",)
 
     return onnx_op("Resize", new_dims, x, roi, scales_probe; attr=attr)
 end
@@ -15,7 +15,7 @@ function NNlib.upsample_nearest(x::ProbeArray; size::NTuple{S,<:Integer}) where 
     roi = probe(nothing)
     scales = probe(nothing)
     sizes_probe = probe(collect(Int64, size), "sizes")
-    attr=(axes=ndims(x) .- (1:S), mode="nearest")
+    attr = (axes=ndims(x) .- (1:S), mode="nearest")
 
     return onnx_op("Resize", new_dims, x, roi, scales, sizes_probe; attr=attr)
 end
@@ -35,7 +35,7 @@ function NNlib.upsample_linear(
     roi = probe(nothing)
     scales_probe = probe(collect(Float32, reverse(full_scales)), "scales")
     ctm = align_corners ? "align_corners" : "half_pixel"
-    attr=(coordinate_transformation_mode=ctm, mode="linear")
+    attr = (coordinate_transformation_mode=ctm, mode="linear")
 
     return onnx_op("Resize", new_dims, x, roi, scales_probe; attr=attr)
 end
@@ -54,7 +54,7 @@ function NNlib.upsample_linear(
     scales = probe(nothing)
     sizes_probe = probe(collect(Int64, size), "sizes")
     ctm = align_corners ? "align_corners" : "half_pixel"
-    attr=(axes=ndims(x) .- (1:S), coordinate_transformation_mode=ctm, mode="linear")
+    attr = (axes=ndims(x) .- (1:S), coordinate_transformation_mode=ctm, mode="linear")
 
     return onnx_op("Resize", new_dims, x, roi, scales, sizes_probe; attr=attr)
 end
@@ -67,7 +67,7 @@ function NNlib.pixel_shuffle(x::ProbeArray, r::Int)
     new_dims = (
         ONNXExport.mul_dim(raw_size(x, 1), r),
         ONNXExport.mul_dim(raw_size(x, 2), r),
-        ONNXExport.div_dim(raw_size(x, 3), r*r),
+        ONNXExport.div_dim(raw_size(x, 3), r * r),
         raw_size(x, 4),
     )
     return onnx_op("DepthToSpace", new_dims, x; attr=(blocksize=r, mode="CRD"))
