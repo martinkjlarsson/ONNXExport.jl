@@ -1,6 +1,6 @@
 using Boltz, JLD2, Lux, Metalhead, MLUtils, ONNXExport, ONNXRunTime, Pickle, Random, Test
 
-include("../utils.jl")
+include("../../utils.jl")
 
 function save_model(io, model, x, ps, st::NamedTuple; kwargs...)
     f(x) = first(Lux.apply(model, x, ps, st))

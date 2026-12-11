@@ -1,41 +1,33 @@
 [deps]
 BFloat16s = "ab4f0b2a-ad5b-11e8-123f-65d77653426b"
-Boltz = "4544d5e4-abc5-4dea-817f-29e4c205d9c8"
 FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"
-JLD2 = "033835bb-8acc-5ee8-8aae-3f567f8a3819"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Logging = "56ddb016-857b-54e1-b83d-db4d58db5568"
 Lux = "b2108857-7c20-44ae-9111-449ecde12c47"
 MLUtils = "f1d291b0-491e-4a28-83b9-f70985020b54"
-Metalhead = "dbeba491-748d-5e0e-a39e-b530a07fa0cc"
 Microfloats = "31c70f10-a750-4521-b13c-797315ae2933"
 NNlib = "872c559c-99b0-510c-b3b7-b6c96a88d5cd"
 ONNXExport = "9d33f818-c02d-4e4e-80e5-95f98363e87e"
 ONNXRunTime = "e034b28e-924e-41b2-b98f-d2bbeb830c6a"
-Pickle = "fbb45041-c46e-462f-888f-7c521cafbc2c"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
 SpecialFunctions = "276daf66-3868-5448-9aa4-cd146d93841b"
 Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
+[sources]
+ONNXExport = {path = ".."}
+
 [compat]
 BFloat16s = "0.5, 0.6"
-Boltz = "1.7.2"
 FFTW = "1.10.0"
-JLD2 = "0.6.7"
 LinearAlgebra = "1.10"
 Logging = "1.10"
 Lux = "1.20.0"
 MLUtils = "0.4.4"
-Metalhead = "0.9.8"
 Microfloats = "0.2"
 NNlib = "0.9.33"
 ONNXRunTime = "2.1.0"
-Pickle = "0.3.7"
 Random = "1.10"
 SpecialFunctions = "2.4"
 Statistics = "1.10"
 Test = "1.10"
-
-[sources]
-ONNXExport = {path = ".."}
