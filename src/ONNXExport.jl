@@ -27,7 +27,7 @@ include("probenumber.jl")
 include("broadcasting.jl")
 include("probearrayofarrays.jl")
 include("range.jl")
-include("typeinfo.jl")
+include("specs.jl")
 include("export.jl")
 include("math.jl")
 include("indexing.jl")
@@ -58,8 +58,8 @@ export NullProbe,
     BroadcastProbe,
     ProbeRNG,
     ProbeOrInteger,
-    ProbeOrIntegers,
-    TypeInfo
+    ProbeOrIntegers
+export AbstractSpec, ArraySpec, ScalarSpec, TypeInfo
 export raw_size, isprobe, probe
 export matmul_onnx, onnx_op, value_info
 

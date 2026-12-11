@@ -1,6 +1,6 @@
 struct Model
-    input_specs::Union{TypeInfo,Tuple}
-    output_specs::Union{TypeInfo,Tuple}
+    input_specs::Union{AbstractSpec,Tuple}
+    output_specs::Union{AbstractSpec,Tuple}
     proto::ModelProto
 end
 
@@ -30,17 +30,18 @@ function output_name(op_type)
     return op_type * "_output"
 end
 
-function create_probe(ti::TypeInfo)
-    full_name = add_input_value(ti::TypeInfo)
-    if isscalar(ti)
-        return ProbeNumber{eltype(ti)}(full_name)
-    else
-        return ProbeArray{eltype(ti)}(full_name, raw_size(ti))
-    end
+function create_probe(spec::ScalarSpec)
+    full_name = add_input_value(spec)
+    return ProbeNumber{eltype(spec)}(full_name)
 end
 
-function add_input_value(ti::TypeInfo)
-    fn = name(ti)
+function create_probe(spec::ArraySpec)
+    full_name = add_input_value(spec)
+    return ProbeArray{eltype(spec)}(full_name, raw_size(spec))
+end
+
+function add_input_value(spec::AbstractSpec)
+    fn = name(spec)
     if isempty(fn) || has_value(fn)
         fn = get_value_name("input")
     else
@@ -48,14 +49,17 @@ function add_input_value(ti::TypeInfo)
     end
 
     ctx = GRAPH_CONTEXT[]
-    vi = TensorValueInfoProto(fn, eltype(ti), reverse(raw_size(ti)))
+    vi = TensorValueInfoProto(fn, eltype(spec), reverse(raw_size(spec)))
     push!(ctx.values, vi)
 
     return fn
 end
 
 function trace_function(
-    f::Function, inputs::Union{TypeInfo,Tuple}...; opts::ExportOptions, output_names=nothing
+    f::Function,
+    inputs::Union{AbstractSpec,Tuple}...;
+    opts::ExportOptions,
+    output_names=nothing,
 )
     ns = Namespace()
     return with(NAMESPACE => ns) do
@@ -67,7 +71,9 @@ function trace_function(
 end
 
 function trace_sub_function(
-    f::Function, inputs::Union{TypeInfo,Tuple}...; opts::ExportOptions=GRAPH_CONTEXT[].opts
+    f::Function,
+    inputs::Union{AbstractSpec,Tuple}...;
+    opts::ExportOptions=GRAPH_CONTEXT[].opts,
 )
     gn = get_graph_name("graph")
 
@@ -77,7 +83,11 @@ function trace_sub_function(
 end
 
 function trace_common(
-    f::Function, inputs::Union{TypeInfo,Tuple}...; graph_name, opts, output_names=nothing
+    f::Function,
+    inputs::Union{AbstractSpec,Tuple}...;
+    graph_name,
+    opts,
+    output_names=nothing,
 )
     verify_input_output_names(inputs, output_names)
 
@@ -145,7 +155,7 @@ function trace_common(
             rename_value!(graph, old_name, new_name)
         end
         output_specs = map_tuple(outputs) do output
-            return type_info(output; name=rename_map[name(output)])
+            return to_spec(output; name=rename_map[name(output)])
         end
 
         return graph, output_specs
@@ -180,11 +190,12 @@ end
 
 Trace the function `f` called with the arguments `inputs...` and create an ONNX model.
 
-The input arguments can be any `AbstractArray{<:Number}`, `Number`, `TypeInfo`, or nested
-tuples thereof. The element types must have a corresponding ONNX tensor data type, which is
-true for most Julia `Number`s. The arguments are only used to infer the element type and
-size. The values themselves are not used. Named inputs and inputs with symbolic dimensions
-(dimensions of unknown size) are possible by using the `TypeInfo` type.
+The input arguments can be any `AbstractArray{<:Number}`, `Number`, `AbstractSpec`, or
+nested tuples thereof. The element types must have a corresponding ONNX tensor data type,
+which is true for most Julia `Number`s. The arguments are only used to infer the element
+type and size. The values themselves are not used. Named inputs and inputs with symbolic
+dimensions (dimensions of unknown size) are possible by using the `ArraySpec` and
+`ScalarSpec` types.
 
 # Arguments
 - `output_names::Union{Nothing,Tuple{Vararg{String}}}=nothing`: names to assign to the
@@ -220,7 +231,7 @@ See also [`save`](@ref).
 """
 function trace(
     f::Function,
-    inputs::Union{AbstractArray{<:Number},Number,TypeInfo,Tuple}...;
+    inputs::Union{AbstractArray{<:Number},Number,AbstractSpec,Tuple}...;
     output_names::Union{Nothing,Tuple{Vararg{String}}}=nothing,
     opset_version::Int=21,
     ir_version=10,
@@ -245,7 +256,7 @@ function trace(
         )
     end
 
-    input_specs = type_info(inputs)
+    input_specs = map_tuple(to_spec, inputs)
     graph, output_specs = trace_function(f, input_specs...; opts, output_names)
     model = ModelProto(
         graph; ir_version, opset_import, producer_name, producer_version, kwargs...
@@ -253,7 +264,7 @@ function trace(
 
     # The inputs may have been renamed inside trace_function.
     input_names = nest_tuple(Tuple(vi.name for vi in graph.input), input_specs)
-    input_specs = map_tuple((ti, name) -> type_info(ti; name), input_specs, input_names)
+    input_specs = map_tuple((spec, name) -> to_spec(spec; name), input_specs, input_names)
 
     ONNXHelper.optimize_dead_ops!(model)
 

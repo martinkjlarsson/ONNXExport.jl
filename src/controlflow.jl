@@ -49,11 +49,13 @@ function scan_onnx(
 
     # Trace f as a subgraph.
     init_state_elts = ntuple(N) do i
-        return TypeInfo("state", eltype(initial_state[i]), raw_size(initial_state[i]))
+        return to_spec(initial_state[i]; name="state")
     end
     scan_input_elts = ntuple(M) do i
         A = scan_inputs[i]
-        return TypeInfo("input", eltype(A), _selectdimsize(raw_size(A), scan_input_axes[i]))
+        return ArraySpec(
+            eltype(A), _selectdimsize(raw_size(A), scan_input_axes[i]); name="input"
+        )
     end
     graph, outputs = trace_sub_function(f, init_state_elts..., scan_input_elts...)
 

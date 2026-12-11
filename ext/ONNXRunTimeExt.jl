@@ -3,8 +3,8 @@ module ONNXRunTimeExt
 using ONNXExport, ONNXRunTime
 
 struct RuntimeModel
-    input_specs::Union{TypeInfo,Tuple}
-    output_specs::Union{TypeInfo,Tuple}
+    input_specs::Union{AbstractSpec,Tuple}
+    output_specs::Union{AbstractSpec,Tuple}
     session::InferenceSession
 end
 
@@ -67,8 +67,8 @@ end
 prepare_input(A::AbstractArray) = A
 prepare_input(scalar::Number) = fill(scalar)
 
-function prepare_output(A::AbstractArray, ti::TypeInfo)
-    !ONNXExport.isscalar(ti) && return A
+prepare_output(A::AbstractArray, ::ArraySpec) = A
+function prepare_output(A::AbstractArray, ::ScalarSpec)
     if ndims(A) != 0
         error("Output \"$(name(ti))\" has size $(size(A)) but expected a scalar.")
     end

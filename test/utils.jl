@@ -28,7 +28,7 @@ end
 "Replace the last dimension of multidimensional arrays with a symbolic dimension."
 function make_batched(A)
     ndims(A) <= 1 && return A
-    return TypeInfo(eltype(A), size(A)[1:(end - 1)]..., :N)
+    return ArraySpec(eltype(A), size(A)[1:(end - 1)]..., :N)
 end
 
 function test_model(
