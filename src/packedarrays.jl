@@ -3,10 +3,14 @@ module PackedArrays
 export PackedArray, PackedMatrix, PackedVector, eldims
 
 """
-Represents an `AbstractArray{T,N}` backed by a parent `AbstractArray{TP,NP}`, such that the
-type `T` occupies the first `NE` dimensions of the parent. That is, `T` is usually a
-composite type comprising elements of type `TP`, e.g., `Complex{TP}`, `CartesianIndex`, or
-`Matrix{TP}`.
+    PackedArray(::Type{T}, eldims::Int, parent::A) where {T,A<:AbstractArray}
+
+Construct a `PackedArray` with elements of type `T` backed by the `parent` array.
+
+The constructed array represents an `AbstractArray{T,N}`, where its `N` dimensions map to
+the last dimensions of `parent::AbstractArray{TP,NP}`. The first `eldims == NP - N`
+dimensions of `parent` is backing the element type `T`. `T` is typically a composite type
+comprising elements of type `TP`, e.g., `Complex{TP}`, `CartesianIndex`, or `Matrix{TP}`.
 """
 struct PackedArray{T,N,NE,A<:AbstractArray} <: AbstractArray{T,N}
     parent::A

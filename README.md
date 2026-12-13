@@ -34,17 +34,33 @@ ps, st = Lux.setup(rng, model)
 st = Lux.testmode(st)
 
 f(x) = first(Lux.apply(model, x, ps, st))
-ONNXExport.save("model.onnx", f, TypeInfo(16, :N))
+ONNXExport.save("model.onnx", f, ArraySpec(16, :N))
 ```
-The last arguments to `ONNXExport.save` can be example inputs from which types and sizes are inferred. Alternatively, this information can be provided explicitly using `TypeInfo`, which also allows for symbolic dimensions, e.g., unknown batch size.
+The last arguments to `ONNXExport.save` can be example inputs from which types and sizes are inferred. Alternatively, this information can be provided explicitly using `ArraySpec` or `ScalarSpec`, which also allows for symbolic dimensions, e.g., unknown batch size.
+
+## Verify Export
+The exported model can be loaded using [ONNXRunTime.jl](https://github.com/jw3126/ONNXRunTime.jl) and tested against the traced function `f`. This is made convenient using `ONNXExport.runtime_model`, which returns a runnable version of the traced ONNX model that can be called in the same way as `f`.
+```julia
+using ONNXExport, ONNXRunTime
+
+f(x, y) = x .+ y .- 3
+A = rand(Float32, 3, 4)
+b = rand(Float32, 3)
+
+model = ONNXExport.trace(f, A, b)
+f_onnx = ONNXExport.runtime_model(model)
+
+f(A, b) == f_onnx(A, b) # == true
+```
+`ONNXExport.trace` behaves the same as `ONNXExport.save` but does not save the model to file.
 
 # Design
-ONNXExport works by defining a custom `AbstractArray` subtype `ProbeArray` and a `Number` subtype `ProbeNumber`. These can be passed to many functions that normally accept `AbstractArray`s or `Number`s, e.g., arithmetic and linear algebra operations, neural networks, and array manipulations. Instead of performing the operations, the `Probe*` types write operators to an ONNX graph, which can later be saved to file. This enables the tracing of a Julia function with export to ONNX.
+ONNXExport works by defining a custom `AbstractArray` subtype `ProbeArray` and a `Real` subtype `ProbeReal`. These can be passed to many functions that normally accept `AbstractArray`s or `Real`s, e.g., arithmetic and linear algebra operations, neural networks, and array manipulations. Instead of performing the operations, the `Probe*` types write operators to an ONNX graph, which can later be saved to file. This enables the tracing of a Julia function with export to ONNX.
 
 Broadcasting is also supported through the `BroadcastProbe <: Number` type. It wraps a `ProbeArray` such that the array can be passed to functions accepting `Number`s, and any operation performed is replaced with an elementwise ONNX operator.
 
 # Support
-The focus of the package has been to export models from [Lux.jl](https://lux.csail.mit.edu/stable/), but much more work is needed to support all types of layers. See the following lists for which functions are supported for ONNX export:
+The focus of the package has been to export models from [Lux.jl](https://lux.csail.mit.edu/stable/), where almost all built-in layers are supported. See the following lists for detailed support:
 * [Julia](docs/support_julia.md)
 * [Lux](docs/support_lux.md)
 * [MLUtils](docs/support_mlutils.md)
@@ -60,7 +76,7 @@ ONNXExport cannot convert any arbitrary Julia function into ONNX, partly because
 ONNXExport supports symbolic dimensions, dimensions with unknown size at export, but this has not been fully tested and will likely fail for many functions. In general, unknown batch size should work but CNNs with unknown width or height might not.
 
 ### Control Flow
-Due to the way ONNXExport traces Julia functions, it is not possible to capture certain control flow statements such as `if`, `for`, and `while`. These will likely result in the error `TypeError: non-boolean (ProbeNumber{Bool}) used in boolean context`. Try instead to use array operations or `ifelse`.
+Due to the way ONNXExport traces Julia functions, it is not possible to capture certain control flow statements such as `if`, `for`, and `while`. These will likely result in the error `TypeError: non-boolean (ProbeReal{Bool}) used in boolean context`. Try instead to use array operations or `ifelse`.
 ```julia
 f1(x) = x < 0 ? 0 : x       # Does not work
 f2(x) = ifelse(x < 0, 0, x) # Works
@@ -101,11 +117,7 @@ The tracing works by overloading commonly used functions with methods taking `Pr
 The [ONNX documentation](https://onnx.ai/onnx/index.html) specifies that many operators, such as [Add](https://onnx.ai/onnx/operators/onnx__Add.html), support all real tensor data types, e.g., `Int8` and `UInt16`. However, this does not mean that the various ONNX runtimes do (see [this issue](https://github.com/microsoft/onnxruntime/issues/19231)). A successful export does not guarantee a runnable model. `Float32`, `Int32`, and `Int64` are typically safe to use, but other types may result in ONNX Runtime errors such as `Could not find an implementation for Add(14) node with name 'Add1'`.
 
 ### Complex Numbers
-Complex numbers are currently not supported. Although the ONNX specification defines the `complex64` and `complex128` tensor data types, corresponding to the Julia types `ComplexF32` and `ComplexF64`, respectively, there are no operators that support them. The existing operators that use complex numbers, e.g., [DFT](https://onnx.ai/onnx/operators/onnx__DFT.html), [STFT](https://onnx.ai/onnx/operators/onnx__STFT.html), and [ComplexMul](https://github.com/microsoft/onnxruntime/blob/main/docs/ContribOperators.md#commicrosoftcomplexmul), use an interleaved representation, where the fastest changing dimension have size 2, corresponding to the real and imaginary components. Conversion between complex Julia types and this array representation can be done with [reinterpret](https://docs.julialang.org/en/v1/base/arrays/#Base.reinterpret):
-```julia-repl
-julia> size(reinterpret(reshape, Float32, rand(ComplexF32, 3, 4)))
-(2, 3, 4)
-```
+Complex numbers are currently not supported. Although the ONNX specification defines the `complex64` and `complex128` tensor data types, corresponding to the Julia types `ComplexF32` and `ComplexF64`, respectively, there are no operators that support them. The existing operators that use complex numbers, e.g., [DFT](https://onnx.ai/onnx/operators/onnx__DFT.html), [STFT](https://onnx.ai/onnx/operators/onnx__STFT.html), and [ComplexMul](https://github.com/microsoft/onnxruntime/blob/main/docs/ContribOperators.md#commicrosoftcomplexmul), use an interleaved representation, where the fastest changing dimension have size 2, corresponding to the real and imaginary components. In Julia, consider `A = zeros(Float32, 2, 3, 4)` instead of `B = zeros(ComplexF32, 3, 4)`, `selectdim(A, 1, 1)` instead of `real(B)`, `[1, -1] .* A` instead of `conj(B)`, etc.
 
 ### Strings
 ONNX supports UTF-8 encoded strings with operators such as [RegexFullMatch](https://onnx.ai/onnx/operators/onnx__RegexFullMatch.html), [StringConcat](https://onnx.ai/onnx/operators/onnx__StringConcat.html), and [StringNormalizer](https://onnx.ai/onnx/operators/onnx__StringNormalizer.html). However, ONNXExport does currently not support strings.
@@ -130,7 +142,40 @@ end
 ```
 which accumulates in a `Float64` and clamps the result to `[typemin(T), typemax(T)]` (saturation). However, other runtimes, compilers, and execution providers may behave differently. The Julia function `sum` accumulates integers in an `Int`/`UInt` but executes the function `f` before casting, resulting in `sum(abs, Int32[-2147483648]) == -2147483648` while `ort_sum(abs, Int32[-2147483648]) == 2147483647`.
 
-# Indexing in Julia and ONNX
+# Implementation Details
+The information below will mostly be useful if you intend on writing custom ONNX export code. This is currently not recommended, as the internal API of ONNXExport is not yet stable.
+
+## ONNX Tensors and Packed Arrays
+ONNX operators tend to use primitive multidimensional arrays where Julia would use arrays of structs or nested arrays. Examples of this are:
+* **Arrays of complex numbers:** ONNX lets the first dimension have size two, representing the real and imaginary parts instead of using the `complex64` and `complex128` tensor data types. For example, a `Matrix{ComplexF64}` of size `(3, 4)` in Julia is represented in ONNX by the equivalent of an `Array{Float64,3}` of size `(2, 3, 4)`. See the ONNX operators [DFT](https://onnx.ai/onnx/operators/onnx__DFT.html), [STFT](https://onnx.ai/onnx/operators/onnx__STFT.html), and [ComplexMul](https://github.com/microsoft/onnxruntime/blob/main/docs/ContribOperators.md#commicrosoftcomplexmul).
+* **Arrays of indices:** ONNX lets the first dimension represent an integer tuple instead of having a dedicated tensor data type. For example, a `Vector{CartesianIndex{2}}` of length 10 in Julia is represented in ONNX by the equivalent of a `Matrix{Int}` of size `(2, 10)`. See the ONNX operators [NonZero](https://onnx.ai/onnx/operators/onnx__NonZero.html), [GatherND](https://onnx.ai/onnx/operators/onnx__GatherND.html), and [ScatterND](https://onnx.ai/onnx/operators/onnx__ScatterND.html).
+* **Arrays of arrays:** In Lux.jl, [recurrent layers](https://lux.csail.mit.edu/stable/api/Lux/layers#Recurrent-Layers) use a vector of arrays to represent the timesteps, while ONNX uses the slices of a multidimensional tensor. For example, a `Vector{Matrix{Float32}}` of length 10 holding matrices of size `(3, 4)` in Julia is represented in ONNX by the equivalent of an `Array{Float32,3}` of size `(3, 4, 10)`.
+See the ONNX operators [RNN](https://onnx.ai/onnx/operators/onnx__RNN.html), [LSTM](https://onnx.ai/onnx/operators/onnx__LSTM.html), and [GRU](https://onnx.ai/onnx/operators/onnx__GRU.html).
+
+To enable the mapping between Julia types and ONNX tensors, ONNXExport defines the type `PackedArray`. It subtypes `AbstractArray{T,N}` and maps its `N` dimensions to the last dimensions of a larger parent array. The first dimensions of the parent then backs the elements of type `T`, similar to `Base.ReinterpretArray`. Consider the example from above with complex numbers:
+```julia-repl
+julia> using ONNXExport.PackedArrays
+
+julia> Ap = reshape(1.0:24.0, 2, 3, 4);
+
+julia> A = PackedArray(ComplexF64, 1, Ap); # The element type ComplexF64 occupies 1 dimension of Ap.
+
+julia> A isa AbstractMatrix{ComplexF64}
+true
+
+julia> size(A)
+(3, 4)
+
+julia> A[1, 1]
+1.0 + 2.0im
+```
+Replace `Ap` with a `ProbeArray` and it is now possible to trace functions accepting `AbstractArray{ComplexF64}` while being backed by a `ProbeArray{Float64}`. That is, we can use the familiar types in Julia and maintain compatibility with ONNX operators.
+
+ONNXExport defines `ProbeArrayOfArrays <: PackedArray` to handle the third use case above of nested arrays, and so far, it is only used for the reccurent Lux layers. Support for complex numbers could be added using `PackedArray` as shown, but it is not clear this would be the best solution. Support for Cartesian indices will likely be added at some point, but perhaps not until an issue is filed.
+
+Note that ONNX does support [sequences](https://onnx.ai/onnx/api/classes.html#l-onnx-sequence-proto) of tensors. However, the performance and support across runtimes are possibly not as good as for multidimensional arrays. ONNXExport avoids sequences because of this.
+
+## Indexing in Julia and ONNX
 Julia uses [column-major order](https://en.wikipedia.org/wiki/Row-_and_column-major_order) (like Fortran and MATLAB), while ONNX uses row-major order (like C and Python/NumPy). In Julia, the leftmost index varies fastest, while in ONNX, the rightmost index varies fastest. To solve this discrepancy, we reverse the dimensions when writing Julia arrays as ONNX tensors. A Julia array of size `(row, column, batch)` is written to ONNX as a tensor of shape `(batch, column, row)`. Note that the data remains unchanged, e.g., `row` is the fastest varying dimension in both cases.
 
 However, ONNX expects tensors in the form `(batch, row, column)` for matrix operations, so we have effectively transposed the rows and columns. The solution to this is to transpose all matrix operations.
