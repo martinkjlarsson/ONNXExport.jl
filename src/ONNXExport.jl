@@ -43,7 +43,7 @@ include("conv.jl")
 include("audio.jl")
 include("luxext.jl")
 
-@public save, trace
+@public save, trace, runtime_model
 @public stft
 export NullProbe,
     ProbeArray,
@@ -61,6 +61,6 @@ export NullProbe,
     ProbeOrIntegers
 export AbstractSpec, ArraySpec, ScalarSpec, TypeInfo
 export raw_size, isprobe, probe
-export matmul_onnx, onnx_op, value_info
+export onnx_op, value_info
 
 end

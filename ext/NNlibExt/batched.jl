@@ -1,6 +1,6 @@
-NNlib.batched_mul(A::ProbeArray, B::AbstractArray) = matmul_onnx(A, B)
-NNlib.batched_mul(A::AbstractArray, B::ProbeArray) = matmul_onnx(A, B)
-NNlib.batched_mul(A::ProbeArray, B::ProbeArray) = matmul_onnx(A, B)
+NNlib.batched_mul(A::ProbeArray, B::AbstractArray) = ONNXExport.matmul_onnx(A, B)
+NNlib.batched_mul(A::AbstractArray, B::ProbeArray) = ONNXExport.matmul_onnx(A, B)
+NNlib.batched_mul(A::ProbeArray, B::ProbeArray) = ONNXExport.matmul_onnx(A, B)
 
 NNlib.batched_transpose(A::ProbeArray{T,3}) where {T} = permutedims(A, (2, 1, 3))
 NNlib.batched_adjoint(A::ProbeArray{T,3}) where {T<:Real} = permutedims(A, (2, 1, 3))

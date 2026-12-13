@@ -237,7 +237,7 @@ function _attention(
         kt = permutedims(k, (3, 1, 2, 4:ndims(q)...))
         v = permutedims(v, (1, 3, 2, 4:ndims(q)...))
 
-        logits = matmul_onnx(kt, q .* scale)
+        logits = ONNXExport.matmul_onnx(kt, q .* scale)
         if is_causal == true
             mask = trues(size(kt, 1), size(q, 2))
             triu!(mask)
@@ -247,7 +247,7 @@ function _attention(
         end
         attn_scores = fdrop(softmax(logits))
 
-        x = matmul_onnx(v, attn_scores)
+        x = ONNXExport.matmul_onnx(v, attn_scores)
         x = permutedims(x, (1, 3, 2, 4:ndims(x)...))
 
         return x, attn_scores

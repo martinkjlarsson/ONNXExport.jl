@@ -41,7 +41,7 @@ function _batched_matmul(
         x_permuted, y_permuted = x, y
     end
 
-    return matmul_onnx(x_permuted, y_permuted)
+    return ONNXExport.matmul_onnx(x_permuted, y_permuted)
 end
 
 function get_non_contracting_dim(

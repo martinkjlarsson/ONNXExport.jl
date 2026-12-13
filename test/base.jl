@@ -199,7 +199,7 @@ end
     rng = Random.default_rng()
     Random.seed!(rng, 0)
 
-    f1(A, B) = matmul_onnx(A, B) # Batched matmul.
+    f1(A, B) = ONNXExport.matmul_onnx(A, B) # Batched matmul.
     A = rand(rng, Float32, 3, 4, 2, 1)
     B = rand(rng, Float32, 4, 5, 2, 3)
 

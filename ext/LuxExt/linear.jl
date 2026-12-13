@@ -12,9 +12,9 @@ function (d::Dense)(x::ProbeArray, ps, st::NamedTuple)
         else
             if dynamic(d.use_bias)
                 bias = probe(ps.bias, "bias")
-                y = d.activation(matmul_onnx(weight, x) .+ bias)
+                y = d.activation(ONNXExport.matmul_onnx(weight, x) .+ bias)
             else
-                y = d.activation(matmul_onnx(weight, x))
+                y = d.activation(ONNXExport.matmul_onnx(weight, x))
             end
         end
 
@@ -39,7 +39,7 @@ function _bilinear(
     s₁, s₂, s₃ = size(ps.weight)
 
     Wy = reshape(reshape(ps.weight, (:, s₃)) * y, (s₁, s₂, :))
-    Wyx = reshape(matmul_onnx(Wy, reshape(x, (s₂, 1, :))), (s₁, :))
+    Wyx = reshape(ONNXExport.matmul_onnx(Wy, reshape(x, (s₂, 1, :))), (s₁, :))
 
     if dynamic(b.use_bias)
         bias = probe(ps.bias, "bias")
