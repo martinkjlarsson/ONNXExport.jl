@@ -88,6 +88,8 @@ function compress(A::ProbeArray, I::ProbeVector{Bool})
     new_dim = dimension_name()
     return onnx_op("Compress", (new_dim,), A, I)
 end
+compress(A::ProbeArray, I::ProbeNumber{Bool}) = compress(A, vec(ProbeArray(I)))
+compress(A::ProbeArray, I::BroadcastProbe{Bool}) = compress(A, I.probe)
 
 # General indexing.
 _getindex(A, I) = _getindex(vec(A), I)
@@ -161,20 +163,20 @@ function try_slicing(A::ProbeArray{T,N}, I::NTuple{N,Any}) where {T,N}
 
     Ir = ntuple(i -> try_to_range(I[i]), N)
     A = slice(A, Ir...)
-    I = ntuple(i -> Ir[i] == (:) ? I[i] : (:), N)
+    J = ntuple(i -> Ir[i] == (:) ? I[i] : (:), N)
 
     # Drop singleton dimensions resulting from indexing with a constant scalar.
     int_idxs = findall(int_mask)
     if !isempty(int_idxs)
         keep_mask = collect(.!(int_mask))
         dims = raw_size(A)[keep_mask]
-        I = I[keep_mask]
+        J = J[keep_mask]
 
         axes = probe(Int64.(N .- int_idxs), "axes")
         A = onnx_op("Squeeze", dims, A, axes)
     end
 
-    return A, I
+    return A, J
 end
 
 function try_to_range(i)

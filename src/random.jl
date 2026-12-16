@@ -7,8 +7,15 @@ Base.rand(::ProbeRNG, ::Type{T}, dims::ProbeOrInteger...) where {T} = _randu(T, 
 Base.rand(::ProbeRNG, ::Type{T}, dims::Integer...) where {T} = _randu(T, dims)
 Base.rand(::ProbeRNG, dims::Integer...) = _randu(Float64, dims)
 Base.rand(::ProbeRNG, dims::ProbeOrInteger...) = _randu(Float64, dims)
+Base.rand(::ProbeRNG, dim::ProbeOrInteger, dims::Integer...) =
+    _randu(Float64, (dim, dims...))
+Base.rand(::ProbeRNG, dim::Integer, dims::Integer...) =
+    _randu(Float64, (dim, dims...))
 
 Base.randn(::ProbeRNG, T::Random.BitFloatType) = _randn(T, ())
+Base.randn(::ProbeRNG, ::Type{T}) where {T<:AbstractFloat} = _randn(T, ())
+Base.randn(::ProbeRNG, ::Type{Complex{T}}) where {T<:AbstractFloat} =
+    _randn(Complex{T}, ())
 Base.randn(::ProbeRNG, ::Type{T}, dims::Dims) where {T} = _randn(T, dims)
 Base.randn(::ProbeRNG, ::Type{T}, dims::ProbeOrIntegers) where {T} = _randn(T, dims)
 Base.randn(::ProbeRNG, ::Type{T}, dims::ProbeOrInteger...) where {T} = _randn(T, dims)
@@ -17,6 +24,7 @@ Base.randn(::ProbeRNG, dims::Integer...) = _randn(Float64, dims)
 Base.randn(::ProbeRNG, dims::ProbeOrInteger...) = _randn(Float64, dims)
 
 Random.randexp(::ProbeRNG, T::Random.BitFloatType) = _rande(T, ())
+Random.randexp(::ProbeRNG, ::Type{T}) where {T<:AbstractFloat} = _rande(T, ())
 Random.randexp(::ProbeRNG, ::Type{T}, dims::Dims) where {T} = _rande(T, dims)
 Random.randexp(::ProbeRNG, ::Type{T}, dims::ProbeOrIntegers) where {T} = _rande(T, dims)
 Random.randexp(::ProbeRNG, ::Type{T}, dims::ProbeOrInteger...) where {T} = _rande(T, dims)

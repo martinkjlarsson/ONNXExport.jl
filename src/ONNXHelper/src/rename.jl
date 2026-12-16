@@ -39,7 +39,7 @@ function rename_value!(node::NodeProto, old::String, new::String)
 
         elseif attr.var"#type" == var"AttributeProto.AttributeType".TENSORS
         elseif attr.var"#type" == var"AttributeProto.AttributeType".GRAPH
-            rename_value!(attr.g, old, new)
+            isnothing(attr.g) || rename_value!(attr.g, old, new)
         elseif attr.var"#type" == var"AttributeProto.AttributeType".GRAPHS
             for g in attr.graphs
                 rename_value!(g, old, new)
@@ -50,6 +50,7 @@ end
 
 function rename_value(attr::AttributeProto, old::String, new::String)
     if attr.var"#type" == var"AttributeProto.AttributeType".TENSOR
+        isnothing(attr.t) && return attr
         t = rename_value(attr.t, old, new)
         if t !== attr.t
             return AttributeProto(
@@ -78,7 +79,7 @@ function rename_value(attr::AttributeProto, old::String, new::String)
             attr.tensors[i] = rename_value(attr.tensors[i], old, new)
         end
     elseif attr.var"#type" == var"AttributeProto.AttributeType".GRAPH
-        rename_value!(attr.g, old, new)
+        isnothing(attr.g) || rename_value!(attr.g, old, new)
     elseif attr.var"#type" == var"AttributeProto.AttributeType".GRAPHS
         for g in attr.graphs
             rename_value!(g, old, new)
@@ -113,8 +114,9 @@ end
 
 function rename_value(tensor::SparseTensorProto, old::String, new::String)
     # The values field is used to name the sparse tensor.
+    isnothing(tensor.values) && return tensor
     t = rename_value(tensor.values, old, new)
-    if t === tensors.values
+    if t === tensor.values
         return tensor
     end
 

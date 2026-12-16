@@ -64,7 +64,7 @@ end
 if VERSION >= v"1.12"
     Base.insertdims(A::PackedArray; dims) = _insertdims(A, dims)
     _insertdims(A::PackedArray, dims::Integer) = _insertdims(A, (Int(dims),))
-    function _insertdims(A::PackedArray{T,N,NE}; dims::Dims{M}) where {T,N,NE,M}
+    function _insertdims(A::PackedArray{T,N,NE}, dims::Dims{M}) where {T,N,NE,M}
         dims_parent = Tuple(dim + NE for dim in dims)
         return PackedArray(T, NE, insertdims(A.parent; dims=dims_parent))
     end
@@ -110,11 +110,14 @@ function Base.reverse(A::PackedArray{T,N,NE}; dims=:) where {T,N,NE}
     return PackedArray(T, NE, reverse(A.parent; dims=dims_parent))
 end
 
-Base.vcat(As::PackedArray{T,<:Any,NE}...) where {T,NE} = _cat(1, As...)
-Base.hcat(As::PackedArray{T,<:Any,NE}...) where {T,NE} = _cat(2, As...)
-Base.cat(As::PackedArray{T,<:Any,NE}...; dims) where {T,NE} = _cat(dims, As...)
+Base.vcat(As::PackedArray...) = _cat(1, As...)
+Base.hcat(As::PackedArray...) = _cat(2, As...)
+Base.cat(As::PackedArray...; dims) = _cat(dims, As...)
 _cat(::Val{dims}, As...) where {dims} = _cat(dims, As...)
-function _cat(dims, As::PackedArray{T,<:Any,NE}...) where {T,NE}
+function _cat(dims, As::PackedArray...)
+    A = first(As)
+    T = eltype(A)
+    NE = eldims(A)
     if dims isa Integer
         dims_parent = Int(dims) + NE
     else

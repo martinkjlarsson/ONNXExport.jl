@@ -26,6 +26,8 @@ function findnonzero(array::AbstractArray)
 end
 
 function to_array(st::SparseTensorProto)
+    isnothing(st.values) && throw(ArgumentError("SparseTensorProto.values is missing"))
+    isnothing(st.indices) && throw(ArgumentError("SparseTensorProto.indices is missing"))
     values = to_array(st.values)
     indices = to_array(st.indices) .+ 1 # Convert to one-based indexing.
 
@@ -36,6 +38,8 @@ function to_array(st::SparseTensorProto)
 end
 
 function to_sparse_array(st::SparseTensorProto)
+    isnothing(st.values) && throw(ArgumentError("SparseTensorProto.values is missing"))
+    isnothing(st.indices) && throw(ArgumentError("SparseTensorProto.indices is missing"))
     values = to_array(st.values)
     indices = to_array(st.indices) .+ 1 # Convert to one-based indexing.
 

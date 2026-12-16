@@ -98,6 +98,16 @@ function Base.mapreduce(
 )
     return _cat(2, f.(A)...)
 end
+function Base.mapreduce(
+    f, ::typeof(vcat), A::ProbeVector{<:Union{ProbeArray,ProbeNumber}}
+)
+    return _cat(1, f.(A)...)
+end
+function Base.mapreduce(
+    f, ::typeof(hcat), A::ProbeVector{<:Union{ProbeArray,ProbeNumber}}
+)
+    return _cat(2, f.(A)...)
+end
 
 _reduce(op_type::String, A::ProbeArray, dims::Integer) = _reduce(op_type, A, (dims,))
 function _reduce(op_type::String, A::ProbeArray, ::Colon)

@@ -7,8 +7,9 @@ end
 ProbeVectorOfArrays(A::ProbeArray) = ProbeArrayOfArrays(ndims(A) - 1, A)
 
 function Base.broadcasted(
-    ::Base.Broadcast.DefaultArrayStyle, f, As::ProbeArrayOfArrays{TE,NE,N,NP}...
-) where {TE,NE,N,NP}
+    ::Base.Broadcast.DefaultArrayStyle, f, As::ProbeArrayOfArrays...
+)
+    NE = eldims(first(As))
     if f ∉ (vcat, hcat, +, -)
         @warn "Broadcasting over ProbeArrayOfArrays delegates to the parent ProbeArray. " *
             "This will fail for many functions. Correctness of ONNX export is not " *
@@ -43,7 +44,7 @@ function probe(
     NE = ndims(packed) - N
 
     parent_array = ProbeArray{TE}(fn, size(packed))
-    return ProbeArrayOfArrays{TE,NE,N}(parent_array)
+    return ProbeArrayOfArrays(NE, parent_array)
 end
 
 function to_value_info(::ProbeArrayOfArrays)
