@@ -262,7 +262,8 @@ for (f, op_type) in [
 end
 
 @overload Base.clamp _clamp AbstractProbeNumber Any 3
-_clamp(x, lo, hi; kwargs...) = clamp(promote(x, lo, hi)...; kwargs...)
+_clamp(x, lo, hi; kwargs...) = clamp(promote(x, lo, hi)...)
+# _clamp(x, lo, hi) = clamp(promote(x, lo, hi)...)
 function Base.clamp(
     x::AbstractProbeNumber{T}, lo::AbstractProbeNumber{T}, hi::AbstractProbeNumber{T}
 ) where {T}

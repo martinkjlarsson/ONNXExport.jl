@@ -88,8 +88,14 @@ function compress(A::ProbeArray, I::ProbeVector{Bool})
     new_dim = dimension_name()
     return onnx_op("Compress", (new_dim,), A, I)
 end
-compress(A::ProbeArray, I::ProbeNumber{Bool}) = compress(A, vec(ProbeArray(I)))
-compress(A::ProbeArray, I::BroadcastProbe{Bool}) = compress(A, I.probe)
+function compress(::ProbeArray, ::ProbeNumber{Bool})
+    return throw(ArgumentError("indexing with a scalar Bool is not supported."))
+end
+function compress(::ProbeArray, I::BroadcastProbe{Bool})
+    return throw(
+        ArgumentError("broadcasting over getindex is not supported for $(typeof(I)).")
+    )
+end
 
 # General indexing.
 _getindex(A, I) = _getindex(vec(A), I)

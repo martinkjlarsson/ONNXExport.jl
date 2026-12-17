@@ -26,34 +26,8 @@ end
 const TEST_SUITE = Dict(
     "Quality Assurance" => quote
         @testset "Quality Assurance" begin
-            Aqua.test_all(
-                ONNXExport;
-                stale_deps=(; ignore=[:ScopedValues]),
-                ambiguities=(;
-                    exclude=[
-                        Base.:*,
-                        Base.:+,
-                        Base.:-,
-                        Base.vcat,
-                        Base.hcat,
-                        Base.cat,
-                        Base.hvcat,
-                        Base.Broadcast.BroadcastStyle,
-                        Base.:^,
-                        Base.clamp,
-                        Base.getindex,
-                        Base.reshape,
-                        Base.round,
-                        Base.selectdim,
-                        ONNXExport.BroadcastProbe,
-                        ONNXExport.PackedArrays._cat,
-                    ],
-                ),
-            )
-            JET.test_package(
-                ONNXExport;
-                target_modules=(ONNXExport,),
-            )
+            include(joinpath($TEST_DIR, "static_analysis/jet.jl"))
+            include(joinpath($TEST_DIR, "static_analysis/aqua.jl"))
         end
     end,
     "Base" => quote

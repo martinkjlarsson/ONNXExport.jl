@@ -55,7 +55,7 @@ function _reshape(
     sym_dims = Int[]
     const_dims = 1
     for i in eachindex(dims)
-        if dims[i] === (:) || isprobe(dims[i])
+        if dims[i] === (:) || dims[i] isa ProbeNumber
             push!(sym_dims, i)
         else
             d = Int(dims[i]::Integer)
@@ -195,10 +195,27 @@ end
 @overload_splat Base.vcat _vcat_forward ProbeArray Union{AbstractArray,Number} 4
 @overload_splat Base.hcat _hcat_forward ProbeArray Union{AbstractArray,Number} 4
 @overload_splat Base.cat _cat_forward ProbeArray Union{AbstractArray,Number} 4
+
+# We need these because of the methods in SparseArrays.jl.
 @overload_splat Base.vcat _vcat_forward ProbeArray Union{AbstractVecOrMat{<:Number},Number} 4
 @overload_splat Base.hcat _hcat_forward ProbeArray Union{AbstractVecOrMat{<:Number},Number} 4
-@overload_splat Base.hvcat _hvcat ProbeArray Union{AbstractArray,Number} 4 rows::Tuple{Vararg{Int}}
-@overload_splat Base.hvcat _hvcat ProbeArray Union{AbstractVecOrMat{<:Number},Number} 4 rows::Tuple{Vararg{Int}}
+
+@overload_splat(
+    Base.hvcat,
+    _hvcat,
+    ProbeArray,
+    Union{AbstractArray,Number},
+    4,
+    rows::Tuple{Vararg{Int}}
+)
+@overload_splat(
+    Base.hvcat,
+    _hvcat, 
+    ProbeArray, 
+    Union{AbstractVecOrMat{<:Number},Number},
+    4,
+    rows::Tuple{Vararg{Int}}
+)
 
 _vcat_forward(A...) = _cat(1, A...)
 _hcat_forward(A...) = _cat(2, A...)
@@ -373,7 +390,7 @@ function Base.partialsort(
 )
     @assert lt === isless "ONNX export only supports lt=isless"
 
-    maxk = k isa Integer ? Int(k) : maximum(k)
+    maxk = maximum(k)
     new_dims = (maxk,)
     kk = probe([maxk], "k")
 
