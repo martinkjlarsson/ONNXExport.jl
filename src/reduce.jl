@@ -99,14 +99,14 @@ function Base.mapreduce(
     return _cat(2, f.(A)...)
 end
 function Base.mapreduce(
-    f, ::typeof(vcat), A::ProbeVector{<:Union{ProbeArray,ProbeNumber}}
+    ::Any, ::typeof(vcat), ::ProbeVector{<:Union{ProbeArray,ProbeNumber}}
 )
-    return _cat(1, f.(A)...)
+    throw(ArgumentError("Elements of ProbeArrays must be non-probe Numbers."))
 end
 function Base.mapreduce(
-    f, ::typeof(hcat), A::ProbeVector{<:Union{ProbeArray,ProbeNumber}}
+    ::Any, ::typeof(hcat), ::ProbeVector{<:Union{ProbeArray,ProbeNumber}}
 )
-    return _cat(2, f.(A)...)
+    throw(ArgumentError("Elements of ProbeArrays must be non-probe Numbers."))
 end
 
 _reduce(op_type::String, A::ProbeArray, dims::Integer) = _reduce(op_type, A, (dims,))
