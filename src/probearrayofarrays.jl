@@ -7,15 +7,23 @@ end
 ProbeVectorOfArrays(A::ProbeArray) = ProbeArrayOfArrays(ndims(A) - 1, A)
 
 function Base.broadcasted(
-    ::Base.Broadcast.DefaultArrayStyle, f, As::ProbeArrayOfArrays...
+    ::Base.Broadcast.DefaultArrayStyle, ::Any, As::ProbeArrayOfArrays...
 )
-    NE = eldims(first(As))
+    throw(ArgumentError("Broadcasted ProbeArrayOfArrays is invalid $(As)."))
+end
+
+function Base.broadcasted(
+    ::Base.Broadcast.DefaultArrayStyle,
+    f,
+    A1::ProbeArrayOfArrays{TE,NE,N,NP},
+    As::ProbeArrayOfArrays{TE,NE,N,NP}...
+) where {TE,NE,N,NP}
     if f ∉ (vcat, hcat, +, -)
         @warn "Broadcasting over ProbeArrayOfArrays delegates to the parent ProbeArray. " *
             "This will fail for many functions. Correctness of ONNX export is not " *
             "guaranteed."
     end
-    return ProbeArrayOfArrays(NE, f((parent(A) for A in As)...))
+    return ProbeArrayOfArrays(NE, f((parent(A) for A in (A1, As...))...))
 end
 
 name(A::ProbeArrayOfArrays) = name(parent(A))
