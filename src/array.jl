@@ -55,14 +55,15 @@ function _reshape(
     sym_dims = Int[]
     const_dims = 1
     for i in eachindex(dims)
-        if dims[i] === (:) || dims[i] isa ProbeNumber
-            push!(sym_dims, i)
-        else
-            d = Int(dims[i]::Integer)
+        dim = dims[i]
+        if dim isa Integer
+            d = Int(dim)
             const_dims *= d
 
             reshape_dims[i] = d
             new_dims[i] = d
+        else
+            push!(sym_dims, i)
         end
     end
 
