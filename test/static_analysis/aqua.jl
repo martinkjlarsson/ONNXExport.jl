@@ -6,6 +6,8 @@ Aqua.test_all(
             Base.:*,
             Base.:+,
             Base.:-,
+            Base.ceil,
+            Base.floor,
             Base.vcat,
             Base.hcat,
             Base.cat,
@@ -21,4 +23,5 @@ Aqua.test_all(
             ONNXExport.PackedArrays._cat,
         ],
     ),
+    unbound_args=VERSION >= v"1.11",
 )
