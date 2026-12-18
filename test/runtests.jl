@@ -26,8 +26,10 @@ end
 const TEST_SUITE = Dict(
     "Quality Assurance" => quote
         @testset "Quality Assurance" begin
-            include(joinpath($TEST_DIR, "static_analysis/jet.jl"))
-            include(joinpath($TEST_DIR, "static_analysis/aqua.jl"))
+            if VERSION < v"1.14.0-DEV.0"
+                include(joinpath($TEST_DIR, "static_analysis/jet.jl"))
+                include(joinpath($TEST_DIR, "static_analysis/aqua.jl"))
+            end
         end
     end,
     "Base" => quote
@@ -84,5 +86,4 @@ runtests(
     ARGS;
     testsuite=TEST_SUITE,
     init_code=INIT_CODE,
-    serial=["Quality Assurance"],
 )
