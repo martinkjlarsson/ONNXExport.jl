@@ -5,6 +5,7 @@
 _fill(v, dims...) = fill(v, dims)
 Base.fill(v::ProbeNumber, dims::Integer...) = fill(v, dims)
 function Base.fill(v::ProbeNumber, dims::NTuple{N,<:Integer}) where {N}
+    dims = map(Int, dims)
     shape = probe(collect(reverse(dims)), "shape")
     return onnx_op("Expand", dims, v, shape)
 end
