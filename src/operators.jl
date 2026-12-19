@@ -1,4 +1,4 @@
-const AnyProbe = Union{NullProbe,ProbeArray,ProbeNumber,BroadcastProbe,ProbeArrayOfArrays}
+const AnyProbe = Union{NullProbe,ProbeArray,ProbeNumber,BroadcastProbe}
 
 """
     onnx_op(
