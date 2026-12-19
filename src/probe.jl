@@ -31,6 +31,7 @@ Return `true` if `x` is a probe.
 """
 isprobe(x) = isprobe(typeof(x))
 isprobe(::Type{T}) where {T} = false
+isprobe(::Type{Union{}}) = false
 
 """
     probe(x, [name])

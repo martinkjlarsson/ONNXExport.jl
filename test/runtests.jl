@@ -1,56 +1,89 @@
-using BFloat16s
-using FFTW
-using LinearAlgebra
-using Logging
-using Lux
-using MLUtils
-using Microfloats
-using NNlib
-using ONNXExport
-using ONNXRunTime
-using Random
-using SpecialFunctions
-using Statistics
-using Test
+using ParallelTestRunner
 
-include("utils.jl")
+const TEST_DIR = @__DIR__
 
-@testset "ONNXExport.jl" begin
-    @testset "Base" begin
-        include("base.jl")
-        include("linearalgebra.jl")
-    end
-    @testset "Lux" begin
-        include("lux/attention.jl")
-        include("lux/containers.jl")
-        include("lux/conv.jl")
-        include("lux/dropout.jl")
-        include("lux/embedding.jl")
-        include("lux/helpers.jl")
-        include("lux/linear.jl")
-        include("lux/luxlib.jl")
-        include("lux/normalization.jl")
-        include("lux/pooling.jl")
-        include("lux/recurrent.jl")
-        include("lux/upsampling.jl")
-    end
-    @testset "MLUtils" begin
-        include("mlutils/array_constructors.jl")
-        include("mlutils/operations.jl")
-    end
-    @testset "NNlib" begin
-        include("nnlib/activation.jl")
-        include("nnlib/audio.jl")
-        include("nnlib/batched.jl")
-        include("nnlib/convolution.jl")
-        include("nnlib/functions.jl")
-        include("nnlib/gather_scatter.jl")
-        include("nnlib/padding.jl")
-        include("nnlib/rotation.jl")
-        include("nnlib/sampling.jl")
-        include("nnlib/upsampling.jl")
-    end
-    @testset "SpecialFunctions" begin
-        include("special_functions/erf.jl")
-    end
+const INIT_CODE = quote
+    using Aqua
+    using BFloat16s
+    using FFTW
+    using JET
+    using LinearAlgebra
+    using Logging
+    using Lux
+    using MLUtils
+    using Microfloats
+    using NNlib
+    using ONNXExport
+    using ONNXRunTime
+    using Random
+    using SpecialFunctions
+    using Statistics
+    using Test
+
+    include(joinpath($TEST_DIR, "utils.jl"))
 end
+
+const TEST_SUITE = Dict(
+    "Quality Assurance" => quote
+        @testset "Quality Assurance" begin
+            if VERSION < v"1.14.0-DEV.0"
+                include(joinpath($TEST_DIR, "static_analysis/jet.jl"))
+                include(joinpath($TEST_DIR, "static_analysis/aqua.jl"))
+            end
+        end
+    end,
+    "Base" => quote
+        @testset "Base" begin
+            include(joinpath($TEST_DIR, "base.jl"))
+            include(joinpath($TEST_DIR, "linearalgebra.jl"))
+        end
+    end,
+    "Lux" => quote
+        @testset "Lux" begin
+            include(joinpath($TEST_DIR, "lux/attention.jl"))
+            include(joinpath($TEST_DIR, "lux/containers.jl"))
+            include(joinpath($TEST_DIR, "lux/conv.jl"))
+            include(joinpath($TEST_DIR, "lux/dropout.jl"))
+            include(joinpath($TEST_DIR, "lux/embedding.jl"))
+            include(joinpath($TEST_DIR, "lux/helpers.jl"))
+            include(joinpath($TEST_DIR, "lux/linear.jl"))
+            include(joinpath($TEST_DIR, "lux/luxlib.jl"))
+            include(joinpath($TEST_DIR, "lux/normalization.jl"))
+            include(joinpath($TEST_DIR, "lux/pooling.jl"))
+            include(joinpath($TEST_DIR, "lux/recurrent.jl"))
+            include(joinpath($TEST_DIR, "lux/upsampling.jl"))
+        end
+    end,
+    "MLUtils" => quote
+        @testset "MLUtils" begin
+            include(joinpath($TEST_DIR, "mlutils/array_constructors.jl"))
+            include(joinpath($TEST_DIR, "mlutils/operations.jl"))
+        end
+    end,
+    "NNlib" => quote
+        @testset "NNlib" begin
+            include(joinpath($TEST_DIR, "nnlib/activation.jl"))
+            include(joinpath($TEST_DIR, "nnlib/audio.jl"))
+            include(joinpath($TEST_DIR, "nnlib/batched.jl"))
+            include(joinpath($TEST_DIR, "nnlib/convolution.jl"))
+            include(joinpath($TEST_DIR, "nnlib/functions.jl"))
+            include(joinpath($TEST_DIR, "nnlib/gather_scatter.jl"))
+            include(joinpath($TEST_DIR, "nnlib/padding.jl"))
+            include(joinpath($TEST_DIR, "nnlib/rotation.jl"))
+            include(joinpath($TEST_DIR, "nnlib/sampling.jl"))
+            include(joinpath($TEST_DIR, "nnlib/upsampling.jl"))
+        end
+    end,
+    "SpecialFunctions" => quote
+        @testset "SpecialFunctions" begin
+            include(joinpath($TEST_DIR, "special_functions/erf.jl"))
+        end
+    end
+)
+
+runtests(
+    @__MODULE__,
+    ARGS;
+    testsuite=TEST_SUITE,
+    init_code=INIT_CODE,
+)

@@ -5,6 +5,7 @@
 _fill(v, dims...) = fill(v, dims)
 Base.fill(v::ProbeNumber, dims::Integer...) = fill(v, dims)
 function Base.fill(v::ProbeNumber, dims::NTuple{N,<:Integer}) where {N}
+    dims = map(Int, dims)
     shape = probe(collect(reverse(dims)), "shape")
     return onnx_op("Expand", dims, v, shape)
 end
@@ -55,24 +56,26 @@ function _reshape(
     sym_dims = Int[]
     const_dims = 1
     for i in eachindex(dims)
-        if dims[i] === (:) || isprobe(dims[i])
-            push!(sym_dims, i)
-        else
-            d = Int64(dims[i])
+        dim = dims[i]
+        if dim isa Integer
+            d = Int(dim)
             const_dims *= d
 
             reshape_dims[i] = d
             new_dims[i] = d
+        else
+            push!(sym_dims, i)
         end
     end
 
     sym_A = Int[]
     const_A = 1
     for i in 1:ndims(A)
-        if raw_size(A, i) isa Symbol
+        size_i = raw_size(A, i)
+        if size_i isa Symbol
             push!(sym_A, i)
         else
-            const_A *= raw_size(A, i)
+            const_A *= size_i::Int
         end
     end
 
@@ -101,9 +104,9 @@ function _reshape(
             if dims[i] === (:)
                 new_dims[i] = dimension_name()
                 reshape_dims[i] = -1
-            elseif isprobe(dims[i])
+            elseif dims[i] isa ProbeNumber
                 new_dims[i] = dimension_name()
-                reshape_dims[i] = convert(ProbeNumber{Int64}, dims[i])
+                reshape_dims[i] = convert(ProbeNumber{Int64}, dims[i]::ProbeNumber)
             else
                 error("This should not happen")
             end
@@ -190,8 +193,7 @@ function repeat_inner_outer(
 end
 
 # TODO: Replace ProbeArray with Union{ProbeArray, ProbeNumber} or similar.
-@overload_splat Base.vcat _vcat_forward ProbeNumber Number 4 # TODO: Temp fix.
-
+@overload_splat Base.vcat _vcat_forward ProbeNumber Number 4
 @overload_splat Base.vcat _vcat_forward ProbeArray Union{AbstractArray,Number} 4
 @overload_splat Base.hcat _hcat_forward ProbeArray Union{AbstractArray,Number} 4
 @overload_splat Base.cat _cat_forward ProbeArray Union{AbstractArray,Number} 4
@@ -200,12 +202,22 @@ end
 @overload_splat Base.vcat _vcat_forward ProbeArray Union{AbstractVecOrMat{<:Number},Number} 4
 @overload_splat Base.hcat _hcat_forward ProbeArray Union{AbstractVecOrMat{<:Number},Number} 4
 
-@overload_splat Base.hvcat _hvcat ProbeArray Union{AbstractArray,Number} 4 rows::Tuple{
-    Vararg{Int}
-}
-@overload_splat Base.hvcat _hvcat ProbeArray Union{AbstractVecOrMat{<:Number},Number} 4 rows::Tuple{
-    Vararg{Int}
-}
+@overload_splat(
+    Base.hvcat,
+    _hvcat,
+    ProbeArray,
+    Union{AbstractArray,Number},
+    4,
+    rows::Tuple{Vararg{Int}}
+)
+@overload_splat(
+    Base.hvcat,
+    _hvcat, 
+    ProbeArray, 
+    Union{AbstractVecOrMat{<:Number},Number},
+    4,
+    rows::Tuple{Vararg{Int}}
+)
 
 _vcat_forward(A...) = _cat(1, A...)
 _hcat_forward(A...) = _cat(2, A...)
@@ -250,7 +262,7 @@ function _cat_dims(a::Symbol, b::Symbol)
 end
 
 _hvcat(rows, A...) = _hvcat(rows, promote(A...)...)
-function _hvcat(rows, A::ProbeArray{T}...) where {T}
+function _hvcat(rows, A::ProbeArray...)
     @assert sum(rows) == length(A)
 
     starts = cumsum(rows) .- rows .+ 1

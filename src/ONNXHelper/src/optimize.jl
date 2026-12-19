@@ -1,5 +1,5 @@
 function optimize_dead_ops!(model::ModelProto)
-    n_removed = graph_dead_ops!(Set{String}(), model.graph)
+    n_removed = isnothing(model.graph) ? 0 : graph_dead_ops!(Set{String}(), model.graph)
 
     for func in model.functions
         n_removed += func_dead_ops!(Set{String}(), func)
@@ -36,7 +36,7 @@ function dead_ops!(names, nodes, outputs, inits, sparse_inits, values)
             push!(names, init.name)
         end
         for init in sparse_inits
-            push!(names, init.values.name)
+            isnothing(init.values) || push!(names, init.values.name)
         end
 
         for node in nodes
@@ -45,7 +45,7 @@ function dead_ops!(names, nodes, outputs, inits, sparse_inits, values)
 
             for attr in node.attribute
                 if attr.var"#type" == var"AttributeProto.AttributeType".GRAPH
-                    n_removed += graph_dead_ops!(names, attr.g)
+                    isnothing(attr.g) || (n_removed += graph_dead_ops!(names, attr.g))
                 elseif attr.var"#type" == var"AttributeProto.AttributeType".GRAPHS
                     for g in attr.graphs
                         n_removed += graph_dead_ops!(names, g)
