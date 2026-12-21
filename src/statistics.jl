@@ -15,3 +15,34 @@ function _mean(itr)
     itr = map(v -> convert(ProbeArray{T}, v), itr)
     return onnx_op("Mean", itr...)
 end
+
+function Statistics.var(A::ProbeArray; corrected::Bool=true, mean=nothing, dims=:)
+    if isnothing(mean)
+        mean = Statistics.mean(A; dims)
+    end
+
+    return varm(A, mean; corrected, dims)
+end
+
+function Statistics.varm(A::ProbeArray, m::AbstractArray; corrected::Bool=true, dims=:)
+    return _varm(A, m; corrected, dims)
+end
+
+function Statistics.varm(A::ProbeArray, m; corrected::Bool=true, dims=:)
+    return _varm(A, m; corrected, dims)
+end
+
+function _varm(A::ProbeArray, m; corrected::Bool=true, dims=:)
+    N = dims === (:) ? length(A) : prod(size(A, d) for d in dims)
+    var = sum(abs2, A .- m; dims) ./ (N - corrected)
+
+    return var
+end
+
+function Statistics.std(A::ProbeArray; corrected::Bool=true, mean=nothing, dims=:)
+    return sqrt.(var(A; corrected, mean, dims))
+end
+
+function Statistics.stdm(A::ProbeArray, m::AbstractArray; corrected::Bool=true, dims=:)
+    return sqrt.(varm(A, m; corrected, dims))
+end

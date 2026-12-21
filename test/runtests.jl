@@ -36,6 +36,7 @@ const TEST_SUITE = Dict(
         @testset "Base" begin
             include(joinpath($TEST_DIR, "base.jl"))
             include(joinpath($TEST_DIR, "linearalgebra.jl"))
+            include(joinpath($TEST_DIR, "statistics.jl"))
         end
     end,
     "Lux" => quote
@@ -78,12 +79,7 @@ const TEST_SUITE = Dict(
         @testset "SpecialFunctions" begin
             include(joinpath($TEST_DIR, "special_functions/erf.jl"))
         end
-    end
+    end,
 )
 
-runtests(
-    @__MODULE__,
-    ARGS;
-    testsuite=TEST_SUITE,
-    init_code=INIT_CODE,
-)
+runtests(@__MODULE__, ARGS; testsuite=TEST_SUITE, init_code=INIT_CODE)
