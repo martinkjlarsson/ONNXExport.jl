@@ -12,7 +12,7 @@ function NNlib.PoolDims(
     return PoolDims(x_size, k; kwargs...)
 end
 
-function NNlib.maxpool(x::ProbeArray{T,N}, pdims::PoolDims) where {N,T}
+function NNlib.maxpool(x::ProbeArray, pdims::PoolDims)
     new_dims = pool_output_size(x, pdims)
     if pool_is_global(pdims)
         return onnx_op("GlobalMaxPool", new_dims, x)
@@ -22,17 +22,17 @@ function NNlib.maxpool(x::ProbeArray{T,N}, pdims::PoolDims) where {N,T}
     end
 end
 
-function NNlib.meanpool(x::ProbeArray{T,N}, pdims::PoolDims) where {N,T}
+function NNlib.meanpool(x::ProbeArray, pdims::PoolDims; count_include_pad=true)
     new_dims = pool_output_size(x, pdims)
     if pool_is_global(pdims)
         return onnx_op("GlobalAveragePool", new_dims, x)
     else
-        attr = pool_attr(pdims; count_include_pad=1)
+        attr = pool_attr(pdims; count_include_pad=count_include_pad)
         return onnx_op("AveragePool", new_dims, x; attr=attr)
     end
 end
 
-function NNlib.lpnormpool(x::ProbeArray{T,N}, pdims::PoolDims; p::Real) where {N,T}
+function NNlib.lpnormpool(x::ProbeArray, pdims::PoolDims; p::Real)
     @assert isinteger(p) "ONNX export of Lp-pooling requires integer p"
 
     new_dims = pool_output_size(x, pdims)
