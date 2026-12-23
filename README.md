@@ -2,9 +2,8 @@
 
 [![Build Status](https://github.com/martinkjlarsson/ONNXExport.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/martinkjlarsson/ONNXExport.jl/actions/workflows/CI.yml?query=branch%3Amain)
 [![Code Style: Blue](https://img.shields.io/badge/code%20style-blue-4495d1.svg)](https://github.com/JuliaDiff/BlueStyle)
-
 [![Aqua QA](https://juliatesting.github.io/Aqua.jl/dev/assets/badge.svg)](https://github.com/JuliaTesting/Aqua.jl)
-[![](https://img.shields.io/badge/%F0%9F%9B%A9%EF%B8%8F_tested_with-JET.jl-233f9a)](https://github.com/aviatesk/JET.jl)
+[![JET](https://img.shields.io/badge/%F0%9F%9B%A9%EF%B8%8F_tested_with-JET.jl-233f9a)](https://github.com/aviatesk/JET.jl)
 
 **This package is under active development and is not registered. Feel free to file issues.**
 
@@ -58,7 +57,7 @@ f(A, b) == f_onnx(A, b) # == true
 `ONNXExport.trace` behaves the same as `ONNXExport.save` but does not save the model to file.
 
 # Design
-ONNXExport works by defining a custom `AbstractArray` subtype `ProbeArray` and a `Real` subtype `ProbeReal`. These can be passed to many functions that normally accept `AbstractArray`s or `Real`s, e.g., arithmetic and linear algebra operations, neural networks, and array manipulations. Instead of performing the operations, the `Probe*` types write operators to an ONNX graph, which can later be saved to file. This enables the tracing of a Julia function with export to ONNX.
+ONNXExport works by defining a custom `AbstractArray` subtype `ProbeArray` and a `Number` subtype `ProbeNumber`. These can be passed to many functions that normally accept `AbstractArray`s or `Number`s, e.g., arithmetic and linear algebra operations, neural networks, and array manipulations. Instead of performing the operations, the `Probe*` types write operators to an ONNX graph, which can later be saved to file. This enables the tracing of a Julia function with export to ONNX.
 
 Broadcasting is also supported through the `BroadcastProbe <: Number` type. It wraps a `ProbeArray` such that the array can be passed to functions accepting `Number`s, and any operation performed is replaced with an elementwise ONNX operator.
 
@@ -79,7 +78,7 @@ ONNXExport cannot convert any arbitrary Julia function into ONNX, partly because
 ONNXExport supports symbolic dimensions, dimensions with unknown size at export, but this has not been fully tested and will likely fail for many functions. In general, unknown batch size should work but CNNs with unknown width or height might not.
 
 ### Control Flow
-Due to the way ONNXExport traces Julia functions, it is not possible to capture certain control flow statements such as `if`, `for`, and `while`. These will likely result in the error `TypeError: non-boolean (ProbeReal{Bool}) used in boolean context`. Try instead to use array operations or `ifelse`.
+Due to the way ONNXExport traces Julia functions, it is not possible to capture certain control flow statements such as `if`, `for`, and `while`. These will likely result in the error `TypeError: non-boolean (ProbeNumber{Bool}) used in boolean context`. Try instead to use array operations or `ifelse`.
 ```julia
 f1(x) = x < 0 ? 0 : x       # Does not work
 f2(x) = ifelse(x < 0, 0, x) # Works
@@ -144,6 +143,9 @@ function ort_sum(f, A::AbstractArray{T}) where {T}
 end
 ```
 which accumulates in a `Float64` and clamps the result to `[typemin(T), typemax(T)]` (saturation). However, other runtimes, compilers, and execution providers may behave differently. The Julia function `sum` accumulates integers in an `Int`/`UInt` but executes the function `f` before casting, resulting in `sum(abs, Int32[-2147483648]) == -2147483648` while `ort_sum(abs, Int32[-2147483648]) == 2147483647`.
+
+# Contributing
+Contributions are welcome in the form of issues and PRs. Please file an issue before creating a PR unless the change is small.
 
 # Implementation Details
 The information below will mostly be useful if you intend on writing custom ONNX export code. This is currently not recommended, as the internal API of ONNXExport is not yet stable.
