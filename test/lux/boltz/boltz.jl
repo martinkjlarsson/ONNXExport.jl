@@ -2,15 +2,6 @@ using Boltz, JLD2, Lux, Metalhead, MLUtils, ONNXExport, ONNXRunTime, Pickle, Ran
 
 include("../../utils.jl")
 
-function save_model(io, model, x, ps, st::NamedTuple; kwargs...)
-    f(x) = first(Lux.apply(model, x, ps, st))
-    return ONNXExport.save(io, f, x; kwargs...)
-end
-function save_model(io, model, x::Tuple, ps, st::NamedTuple; kwargs...)
-    f(x...) = first(Lux.apply(model, x, ps, st))
-    return ONNXExport.save(io, f, x...; kwargs...)
-end
-
 function test_boltz_model(model; input_size=(224, 244, 3), batch_size=4)
     rng = Random.default_rng()
     x = rand(Float32, input_size..., batch_size)
