@@ -9,14 +9,14 @@ ProbeVectorOfArrays(A::ProbeArray) = ProbeArrayOfArrays(ndims(A) - 1, A)
 function Base.broadcasted(
     ::Base.Broadcast.DefaultArrayStyle, ::Any, As::ProbeArrayOfArrays...
 )
-    throw(ArgumentError("Broadcasted ProbeArrayOfArrays is invalid $(As)."))
+    return throw(ArgumentError("Broadcasted ProbeArrayOfArrays is invalid $(As)."))
 end
 
 function Base.broadcasted(
     ::Base.Broadcast.DefaultArrayStyle,
     f,
     A1::ProbeArrayOfArrays{TE,NE,N,NP},
-    As::ProbeArrayOfArrays{TE,NE,N,NP}...
+    As::ProbeArrayOfArrays{TE,NE,N,NP}...,
 ) where {TE,NE,N,NP}
     if f ∉ (vcat, hcat, +, -)
         @warn "Broadcasting over ProbeArrayOfArrays delegates to the parent ProbeArray. " *

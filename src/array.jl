@@ -203,17 +203,12 @@ end
 @overload_splat Base.hcat _hcat_forward ProbeArray Union{AbstractVecOrMat{<:Number},Number} 4
 
 @overload_splat(
-    Base.hvcat,
-    _hvcat,
-    ProbeArray,
-    Union{AbstractArray,Number},
-    4,
-    rows::Tuple{Vararg{Int}}
+    Base.hvcat, _hvcat, ProbeArray, Union{AbstractArray,Number}, 4, rows::Tuple{Vararg{Int}}
 )
 @overload_splat(
     Base.hvcat,
-    _hvcat, 
-    ProbeArray, 
+    _hvcat,
+    ProbeArray,
     Union{AbstractVecOrMat{<:Number},Number},
     4,
     rows::Tuple{Vararg{Int}}

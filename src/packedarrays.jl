@@ -123,9 +123,7 @@ function _cat(::Any, As::PackedArray...)
         ),
     )
 end
-function _cat(
-    dims, A::PackedArray{T,<:Any,NE}, As::PackedArray{T,<:Any,NE}...
-) where {T,NE}
+function _cat(dims, A::PackedArray{T,<:Any,NE}, As::PackedArray{T,<:Any,NE}...) where {T,NE}
     if dims isa Integer
         dims_parent = Int(dims) + NE
     else
